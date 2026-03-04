@@ -1,0 +1,14 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+*.code-workspace
+
+# Project specific
+assets/uploads/*
+!assets/uploads/.gitkeep
+
+# Database credentials
+includes/config.php
