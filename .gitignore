@@ -10,5 +10,3 @@ Thumbs.db
 assets/uploads/*
 !assets/uploads/.gitkeep
 
-# Database credentials
-includes/config.php
