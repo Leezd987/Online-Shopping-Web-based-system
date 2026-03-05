@@ -1,4 +1,5 @@
 Steps to setup in VSCode
+Download github pull request and gitlens in extensions
 Step 1: Clone project
 1. Open VSCode
 2.Press Ctrl+Shift+P to open Command Palette
