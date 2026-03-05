@@ -1,9 +1,9 @@
-Steps to setup in VSCode
-Download github pull request and gitlens in extensions
+Steps to setup in VSCode:
+First Download github pull request and gitlens in extensions
 Step 1: Clone project
 
 1. Open VSCode
-2.Press Ctrl+Shift+P to open Command Palette
+2. Press Ctrl+Shift+P to open Command Palette
 3. Type: "Git: Clone" and select it
 4. Paste the repository URL:
 https://github.com/Leezd987/WEB-based.git
