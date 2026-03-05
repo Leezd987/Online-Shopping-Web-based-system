@@ -1,5 +1,5 @@
 <?php
-// Database configuration - SAME FOR EVERYONE yay
+// Database configuration - SAME FOR EVERYONE
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'online-shop');
 define('DB_USER', 'root');
