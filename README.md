@@ -22,9 +22,9 @@ Step 2: Create database
 Step 3: Configure git user in VScode
 1. Open terminal in vscode
 2. Enter these commands
-git config --global user.name "Your username"
-git config --global user.email "your-github-email@example.com"
-git config --global --get credential.helper
+1. git config --global user.name "Your username"
+2. git config --global user.email "your-github-email@example.com"
+3. git config --global --get credential.helper
 
 Step 4: Test if it works
 1. Make sure XAMPP is running (Apache + MySQL)
