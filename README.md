@@ -1,5 +1,5 @@
 Steps to setup in VSCode:
-First Download github pull request and gitlens in extensions
+1. First Download github pull request and gitlens in extensions
 
 
 Step 1: Clone project
