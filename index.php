@@ -11,7 +11,7 @@ include 'templates/header.php';
     <?php if (isLoggedIn()): ?>
         <p>Hello, <?php echo htmlspecialchars($_SESSION['username']); ?>!</p>
     <?php else: ?>
-        <p>Please <a href="login.php">Login</a> or <a href="register.php">Register</a> To Start Shopping.</p>
+        <p>Please <a href="login.php">LdEFWogin</a> or <a href="register.php">Register</a> To Start Shopping.</p>
     <?php endif; ?>
     
     <div style="margin-top: 30px;">
