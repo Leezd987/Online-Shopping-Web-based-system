@@ -1,19 +1,24 @@
 <?php
 require_once 'includes/config.php';
+require_once 'includes/auth.php';
+include 'templates/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online Shop</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-    <h1>Online Shop Project</h1>
-    <p>Project setup successful!</p>
+
+<div style="padding: 20px;">
+    <h1>Welcome to Online Shop</h1>
+    <p>Your one-stop shop for electronics!</p>
     
-    <script src="assets/js/jquery.min.js"></script>
-    <script src="assets/js/script.js"></script>
-</body>
-</html>
+    <?php if (isLoggedIn()): ?>
+        <p>Hello, <?php echo htmlspecialchars($_SESSION['username']); ?>!</p>
+    <?php else: ?>
+        <p>Please <a href="login.php">login</a> or <a href="register.php">register</a> to start shopping.</p>
+    <?php endif; ?>
+    
+    <div style="margin-top: 30px;">
+        <a href="products.php" style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+            Browse Products
+        </a>
+    </div>
+</div>
+
+<?php include 'templates/footer.php'; ?>
