@@ -5,13 +5,13 @@ include 'templates/header.php';
 ?>
 
 <div style="padding: 20px;">
-    <h1>Welcome to Online Shop</h1>
-    <p>Your one-stop shop for electronics!</p>
+    <h1>Welcome to MyElectronics</h1>
+    <p>Your One-stop Shop For Electronics!</p>
     
     <?php if (isLoggedIn()): ?>
         <p>Hello, <?php echo htmlspecialchars($_SESSION['username']); ?>!</p>
     <?php else: ?>
-        <p>Please <a href="login.php">login</a> or <a href="register.php">register</a> to start shopping.</p>
+        <p>Please <a href="login.php">Login</a> or <a href="register.php">Register</a> To Start Shopping.</p>
     <?php endif; ?>
     
     <div style="margin-top: 30px;">
