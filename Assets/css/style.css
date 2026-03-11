@@ -3,3 +3,8 @@
 body, input, button, textarea, select {
     font: 16px 'Times New Roman', sans-serif;
 }
+
+.profile-avatar {
+  width: 150px;
+  height: 150px;
+}

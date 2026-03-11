@@ -1,29 +1,30 @@
 <?php
-// Database configuration - SAME FOR EVERYONE 
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'online-shop');
-define('DB_USER', 'root');
-define('DB_PASS', ''); // Blank password - everyone agrees!
+// includes/config.php
 
-// Base URL - SAME FOR EVERYONE
-define('BASE_URL', 'http://localhost/online-shop');
+define('DB_HOST',    'localhost');
+define('DB_NAME',    'online-shop');
+define('DB_USER',    'root');
+define('DB_PASS',    '');
+define('DB_CHARSET', 'utf8mb4');
 
-// Session start
-session_start();
+define('BASE_URL', 'http://localhost/online-shop/');
 
-// PDO connection
-try {
-    $pdo = new PDO(
-        "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
-        DB_USER,
-        DB_PASS,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false
-        ]
-    );
-} catch(PDOException $e) {
-    die("Connection failed: " . $e->getMessage());
+define('UPLOAD_PATH_PROFILES', __DIR__ . '/../assets/uploads/profiles/');
+define('UPLOAD_PATH_PRODUCTS', __DIR__ . '/../assets/uploads/products/');
+define('MAX_FILE_SIZE',         2 * 1024 * 1024); // 2 MB
+define('ALLOWED_IMAGE_TYPES',  ['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
 }
-?>
+
+try {
+    $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
+    $pdo = new PDO($dsn, DB_USER, DB_PASS, [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
+    ]);
+} catch (PDOException $e) {
+    die("Database connection failed: " . $e->getMessage());
+}

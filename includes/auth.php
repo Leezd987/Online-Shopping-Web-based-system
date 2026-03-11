@@ -48,6 +48,15 @@ function requireAdmin() {
     }
 }
 
+// Members only — redirects admins away from member pages
+function requireMember(): void {
+    requireLogin();
+    if (isAdmin()) {
+        header('Location: ' . BASE_URL . 'admin/products/index.php');
+        exit();
+    }
+}
+
 /**
  * Get current user's data
  */
