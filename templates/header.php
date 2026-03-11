@@ -15,11 +15,11 @@
                     <a href="<?php echo BASE_URL; ?>/products.php" style="color: white; margin-right: 15px;">Products</a>
                     
                     <?php if (isset($_SESSION['user_role'])): ?>
-                        <?php if ($_SESSION['user_role'] === 'member'): ?>
-                            <a href="<?php echo BASE_URL; ?>/member/cart/index.php" style="color: white; margin-right: 15px;">Cart</a>
-                            <a href="<?php echo BASE_URL; ?>/member/orders/index.php" style="color: white; margin-right: 15px;">My Orders</a>
-                            <a href="<?php echo BASE_URL; ?>/member/profile/index.php" style="color: white; margin-right: 15px;">Profile</a>
-                        <?php endif; ?>
+                        <<?php if ($_SESSION['user_role'] === 'member'): ?>
+                        <a href="<?php echo BASE_URL; ?>/member/cart/index.php" style="color: white; margin-right: 15px;">Cart</a>
+                        <a href="<?php echo BASE_URL; ?>/member/orders/index.php" style="color: white; margin-right: 15px;">My Orders</a>
+                        <a href="<?php echo BASE_URL; ?>/member/profile/index.php" style="color: white; margin-right: 15px;">Profile</a>
+                    <?php endif; ?>
                         
                         <?php if ($_SESSION['user_role'] === 'admin'): ?>
                             <a href="<?php echo BASE_URL; ?>/admin/products/index.php" style="color: white; margin-right: 15px;">Manage Products</a>
