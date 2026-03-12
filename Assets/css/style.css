@@ -5,6 +5,7 @@ body, input, button, textarea, select {
 }
 
 .profile-avatar {
+  border: 2px solid black;  
   width: 150px;
   height: 150px;
 }

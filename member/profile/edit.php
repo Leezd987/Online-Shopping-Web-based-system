@@ -198,7 +198,7 @@ include '../../templates/header.php';
 
                 <div style="display:flex; gap:12px; margin-top:10px;">
                     <button type="submit" class="btn btn-primary">Save Changes</button>
-                    <a href="index.php" class="btn btn-secondary">Cancel</a>
+                    <button type="index.php" class="btn btn-secondary">Cancel</button>
                 </div>
             </form>
         </div>
