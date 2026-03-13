@@ -18,6 +18,7 @@ Step 2: Create database
 3. Database name: online-shop (exactly!)
 4. Choose "utf8_general_ci" from dropdown
 5. Click "Create"
+6. Import database
 
 Step 3: Configure git user in VScode
 1. Open terminal in vscode
