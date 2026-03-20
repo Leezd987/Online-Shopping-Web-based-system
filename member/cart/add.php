@@ -1,80 +1,67 @@
 <?php
+// member/cart/add.php
 require_once '../../includes/config.php';
 require_once '../../includes/auth.php';
+require_once '../../includes/cart_helper.php';
 
-// Must be logged in
 if (!isLoggedIn()) {
-    $_SESSION['error'] = "Please login to add items to cart";
+    $_SESSION['error'] = "Please login to add items to your cart.";
     header('Location: ../../login.php');
     exit();
 }
 
-// Check if product_id is provided
-if (!isset($_POST['product_id']) && !isset($_GET['id'])) {
-    $_SESSION['error'] = "No product specified";
+$userId    = (int) $_SESSION['user_id'];
+$productId = (int) ($_POST['product_id'] ?? $_GET['id'] ?? 0);
+$quantity  = max(1, (int) ($_POST['quantity'] ?? 1));
+
+if (!$productId) {
+    $_SESSION['error'] = "No product specified.";
     header('Location: ../../products.php');
     exit();
 }
 
-// Get product ID (from POST or GET)
-$product_id = $_POST['product_id'] ?? $_GET['id'] ?? 0;
-$quantity = $_POST['quantity'] ?? 1;
+// Verify product exists
+$stmt = $pdo->prepare("SELECT id, name, stock_quantity FROM product WHERE id = ?");
+$stmt->execute([$productId]);
+$product = $stmt->fetch();
 
-// Validate quantity
-if (!is_numeric($quantity) || $quantity < 1) {
-    $quantity = 1;
+if (!$product) {
+    $_SESSION['error'] = "Product not found.";
+    header('Location: ../../products.php');
+    exit();
 }
 
-try {
-    // Check if product exists and has enough stock
-    $stmt = $pdo->prepare("SELECT * FROM product WHERE id = ?");
-    $stmt->execute([$product_id]);
-    $product = $stmt->fetch();
-    
-    if (!$product) {
-        $_SESSION['error'] = "Product not found";
-        header('Location: ../../products.php');
-        exit();
-    }
-    
-    if ($product['stock_quantity'] < $quantity) {
-        $_SESSION['error'] = "Not enough stock available";
-        header('Location: ../../product-detail.php?id=' . $product_id);
-        exit();
-    }
-    
-    // Check if product already in cart
-    $stmt = $pdo->prepare("SELECT * FROM cart WHERE user_id = ? AND product_id = ?");
-    $stmt->execute([$_SESSION['user_id'], $product_id]);
-    $cart_item = $stmt->fetch();
-    
-    if ($cart_item) {
-        // Update quantity
-        $new_quantity = $cart_item['quantity'] + $quantity;
-        
-        // Check if new quantity exceeds stock
-        if ($new_quantity > $product['stock_quantity']) {
-            $_SESSION['error'] = "Cannot add more than available stock";
-            header('Location: ../../product-detail.php?id=' . $product_id);
-            exit();
-        }
-        
-        $stmt = $pdo->prepare("UPDATE cart SET quantity = ? WHERE id = ?");
-        $stmt->execute([$new_quantity, $cart_item['id']]);
-        $_SESSION['success'] = "Cart updated! Quantity increased.";
-    } else {
-        // Add new item to cart
-        $stmt = $pdo->prepare("INSERT INTO cart (user_id, product_id, quantity) VALUES (?, ?, ?)");
-        $stmt->execute([$_SESSION['user_id'], $product_id, $quantity]);
-        $_SESSION['success'] = "Product added to cart!";
-    }
-    
-} catch (PDOException $e) {
-    $_SESSION['error'] = "Database error: " . $e->getMessage();
+if ($product['stock_quantity'] < 1) {
+    $_SESSION['error'] = "Sorry, \"{$product['name']}\" is out of stock.";
+    header('Location: ../../product-detail.php?id=' . $productId);
+    exit();
 }
 
-// Redirect back to product detail or cart
-$redirect = $_POST['redirect'] ?? '../../product-detail.php?id=' . $product_id;
-header('Location: ' . $redirect);
+// Check how much the user already has in the cart for this product
+$stmt = $pdo->prepare(
+    "SELECT quantity FROM cart WHERE user_id = ? AND product_id = ?"
+);
+$stmt->execute([$userId, $productId]);
+$existing = (int) ($stmt->fetchColumn() ?: 0);
+
+$maxAddable = $product['stock_quantity'] - $existing;
+
+if ($maxAddable <= 0) {
+    $_SESSION['error'] = "You already have the maximum available stock in your cart.";
+    header('Location: ../../product-detail.php?id=' . $productId);
+    exit();
+}
+
+// Cap the requested quantity to what's still addable
+if ($quantity > $maxAddable) {
+    $quantity = $maxAddable;
+    $_SESSION['info'] = "Quantity adjusted to the maximum available stock.";
+}
+
+cartAdd($pdo, $userId, $productId, $quantity);
+$_SESSION['success'] = "\"{$product['name']}\" added to your cart!";
+
+// Redirect back to wherever the user came from
+$referer = $_SERVER['HTTP_REFERER'] ?? '../../product-detail.php?id=' . $productId;
+header('Location: ' . $referer);
 exit();
-?>
