@@ -1,10 +1,10 @@
 <?php
 
-require_once '../includes/db.php';
-require_once '../includes/auth.php';
-require_once '../includes/functions.php';
+require_once '../../includes/config.php';
+require_once '../../includes/auth.php';
+require_once '../../includes/functions.php';
 
-authAdmin();
+requireAdmin();
 
 $activeTab = get ('tab', 'member');
 $search = get('search', '');
@@ -21,14 +21,14 @@ $adminCount = $stmt->fetchColumn();
 <html>
     <head>
         <title>Member Management</title>
-        <link rel="stylesheet" href="../assets/css/style.css">
+        <link rel="stylesheet" href="../../assets/css/style.css">
     </head>
 </html>
 <body>
     <h1>Member Management</h1>
 
     <p>Member Count: <?=  $memberCount  ?></p>
-    <p>Admin Count: <?=  $AdminCount ?></p>
-    <p>Active Tab: <?=  $activeTav ?></p>
+    <p>Admin Count: <?=  $adminCount ?></p>
+    <p>Active Tab: <?=  $activeTab ?></p>
     <p>Search: <?= $search ?></p>
 </body>
