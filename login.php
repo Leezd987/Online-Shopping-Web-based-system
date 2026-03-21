@@ -14,6 +14,7 @@ $username = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
+    $remember = isset($_POST['remember']);
     
     if (empty($username) || empty($password)) {
         $error = 'Please enter both username and password';
@@ -27,6 +28,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['username'] = $user['username'];
             $_SESSION['user_role'] = $user['role'];
             
+            //Remember me handling 
+            if($remember){
+                $token = bin2hex(random_bytes(32));
+                setcookie('remember_token',$token,time() + (86400 * 3),'/');
+                $updateStmt = $pdo->prepare("UPDATE user SET remember_token = ? WHERE id =?");
+                $updateStmt->execute([$token,$user['id']]);
+            }
+
             // FIXED: Correct redirect paths
             if ($user['role'] === 'admin') {
                 header('Location: admin/products/index.php'); // Changed from dashboard
@@ -64,9 +73,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <input type="password" name="password" style="width: 100%; padding: 8px;" required>
         </div>
         
+        <div style ="margin-buttom: 15px;">
+            <label>
+                <input type="checkbox" name ="remember"> Remember Me
+            </label>
+            
         <button type="submit" style="background: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 5px;">
             Login
         </button>
+
+        <div style="margin-top: 15px;">
+            <a href="password-reset.php" style="colour: #007bff;">Forgot Password?
+    </a>
+        </div>
     </form>
 </div>
 
