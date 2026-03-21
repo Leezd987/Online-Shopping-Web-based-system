@@ -11,7 +11,7 @@ if(isset($_COOKIE['remember_token'])){
 
     //Clear token from database 
     if(isset($_SESSION['user_id'])){
-        $stmt = $pdo->prepare ("UPDATE user SET remembe_token = NULL WHERE id = ?");
+        $stmt = $pdo->prepare ("UPDATE user SET remember_token = NULL WHERE id = ?");
         $stmt->execute([$_SESSION['user_id']]);
     }
 }
