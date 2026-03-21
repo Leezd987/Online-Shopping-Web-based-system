@@ -4,12 +4,43 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Make sure BASE_URL is defined (if not ,define it)
+if(!defined ('BASE_URL')){
+    define('BASE_URL','');
+}
+
 /**
  * Check if user is logged in
  */
 function isLoggedIn() {
-    return isset($_SESSION['user_id']);
+    global $pdo;
+
+    // Check if session exists
+    if(isset($_SESSION['user_id'])){
+        return true;
+    }
 }
+
+    // Check if remember me cookie exists
+    if (isset($_COOKIE['remember_token'])) {
+        $token = $_COOKIE['remember_token'];
+        
+        // Find user with this remember token
+        $stmt = $pdo->prepare("SELECT * FROM user WHERE remember_token = ?");
+        $stmt->execute([$token]);
+        $user = $stmt->fetch();
+        
+        if ($user) {
+            // Restore session
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['username'] = $user['username'];
+            $_SESSION['user_role'] = $user['role'];
+            return true;
+        }
+    }
+    // <=== END OF ADDED BLOCK
+    
+    return false;
 
 /**
  * Check if user is admin
