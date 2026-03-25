@@ -66,13 +66,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     // Strict phone: must contain a hyphen, digits after hyphen must be 7 or 8
     if (!empty($phone)) {
         if (strpos($phone, '-') === false) {
-            $errors[] = "Phone number must include a hyphen (e.g. 012-3456789).";
+            $errors[] = "Phone number must include a hyphen.";
         } else {
             $parts      = explode('-', $phone, 2);
             $afterHyphen = preg_replace('/\D/', '', $parts[1] ?? '');
             $len         = strlen($afterHyphen);
             if ($len < 7 || $len > 8) {
-                $errors[] = "Phone number must have 7 or 8 digits after the hyphen (e.g. 012-3456789).";
+                $errors[] = "Phone number must have 7 or 8 digits after the hyphen (e.g. 01X-XXXXXXX or 01X-XXXXXXXX).";
             }
         }
     }
@@ -189,7 +189,7 @@ include '../../templates/header.php';
                            class="form-control">
                     <small class="text-muted">
                         Format: <strong>prefix-number</strong> with 7–8 digits after the hyphen
-                        (e.g. 012-3456789 or 03-88801234)
+                        (e.g. 01X-XXXXXXX or 01X-XXXXXXXX)
                     </small>
                     <div id="phone-error" class="field-error" style="color:#dc3545; font-size:13px; margin-top:4px; display:none;"></div>
                 </div>
@@ -338,7 +338,7 @@ $(function () {
         if (!val) return null; // optional field
 
         if (val.indexOf('-') === -1) {
-            return 'Phone number must include a hyphen (e.g. 012-3456789).';
+            return 'Phone number must include a hyphen.';
         }
         var parts       = val.split('-');
         var afterHyphen = parts[1].replace(/\D/g, '');
