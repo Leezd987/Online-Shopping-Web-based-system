@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $e = validateRequired($currentPw, 'Current password'); if ($e) $errors[] = $e;
     $e = validateRequired($newPw,     'New password');      if ($e) $errors[] = $e;
-    $e = validateMinLength($newPw,    'New password', 8);   if ($e) $errors[] = $e;
+    $e = validateMinLength($newPw,    'New password', 6);   if ($e) $errors[] = $e;
     $e = validatePasswordMatch($newPw, $confirmPw);         if ($e) $errors[] = $e;
 
     if (empty($errors)) {
@@ -56,7 +56,7 @@ include '../../templates/header.php';
     <div class="profile-sidebar card">
         <div class="profile-avatar-placeholder">&#128274;</div>
         <p class="text-muted" style="font-size:12px; margin-top:6px; text-align:center;">
-            Use at least 8 characters &mdash; mix of letters, numbers and symbols is strongest.
+            Use at least 6 characters &mdash; mix of letters, numbers and symbols is strongest.
         </p>
     </div>
 
@@ -75,7 +75,7 @@ include '../../templates/header.php';
             <form method="POST" action="" id="pw-form">
 
                 <?php inputField('Current Password',     'current_password', 'password', '', true); ?>
-                <?php inputField('New Password',         'new_password',     'password', '', true, 'At least 8 characters'); ?>
+                <?php inputField('New Password',         'new_password',     'password', '', true, 'At least 6 characters'); ?>
                 <?php inputField('Confirm New Password', 'confirm_password', 'password', '', true); ?>
 
                 <div id="pw-strength" style="font-size:13px; margin-top:-10px; margin-bottom:16px;"></div>
@@ -95,7 +95,7 @@ $(function () {
         var pw = $(this).val();
         if (!pw) { $('#pw-strength').text(''); return; }
         var score = 0;
-        if (pw.length >= 8)          score++;
+        if (pw.length >= 6)          score++;
         if (/[A-Z]/.test(pw))        score++;
         if (/[0-9]/.test(pw))        score++;
         if (/[^A-Za-z0-9]/.test(pw)) score++;
@@ -110,8 +110,8 @@ $(function () {
     $('#pw-form').on('submit', function (e) {
         var pw   = $('#new_password').val();
         var conf = $('#confirm_password').val();
-        if (pw.length < 8) {
-            alert('New password must be at least 8 characters.');
+        if (pw.length < 6) {
+            alert('New password must be at least 6 characters.');
             e.preventDefault(); return;
         }
         if (pw !== conf) {
