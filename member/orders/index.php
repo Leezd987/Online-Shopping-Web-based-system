@@ -14,13 +14,13 @@ $userId = (int) $_SESSION['user_id'];
 
 // Fetch all orders for this user, with item count
 $stmt = $pdo->prepare(
-    "SELECT od.*,
-            COUNT(o.id) AS item_count
-     FROM order_detail od
-     LEFT JOIN orders o ON o.order_id = od.id
-     WHERE od.user_id = ?
-     GROUP BY od.id
-     ORDER BY od.created_at DESC"
+    "SELECT o.*,
+            COUNT(od.id) AS item_count
+     FROM orders o
+     LEFT JOIN order_detail od ON o.id = od.order_id
+     WHERE o.user_id = ?
+     GROUP BY o.id
+     ORDER BY o.created_at DESC"
 );
 $stmt->execute([$userId]);
 $orders = $stmt->fetchAll();

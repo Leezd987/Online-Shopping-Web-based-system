@@ -22,10 +22,10 @@
                         <a href="<?php echo BASE_URL; ?>/member/orders/index.php" style="color: white; margin-right: 15px;">My Orders</a>
                         <a href="<?php echo BASE_URL; ?>/member/profile/index.php" style="color: white; margin-right: 15px;">Profile</a>
                     <?php endif; ?>
-                        
+                
                         <?php if ($_SESSION['user_role'] === 'admin'): ?>
                             <a href="<?php echo BASE_URL; ?>/admin/products/index.php" style="color: white; margin-right: 15px;">Manage Products</a>
-                            <a href="<?php echo BASE_URL; ?>/admin/orders/index.php" style="color: white; margin-right: 15px;">Manage Orders</a>
+                            <a href="http://localhost/online-shop/admin/orders/order_listing.php" style="color: white; margin-right: 15px;">Manage Orders</a>
                             <a href="<?php echo BASE_URL; ?>/admin/members/index.php" style="color: white; margin-right: 15px;">Manage Members</a>
                         <?php endif; ?>
                     <?php endif; ?>
