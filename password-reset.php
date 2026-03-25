@@ -17,7 +17,7 @@ if ($step == 'request' && $_SERVER['REQUEST_METHOD'] == 'POST') {
         $error = 'Invalid email format';
     } else {
         // Check if email exists
-        $stmt = $pdo->prepare("SELECT id, username FROM users WHERE email = ?");
+        $stmt = $pdo->prepare("SELECT id, username FROM user WHERE email = ?");
         $stmt->execute([$email]);
         $user = $stmt->fetch();
         
@@ -27,7 +27,7 @@ if ($step == 'request' && $_SERVER['REQUEST_METHOD'] == 'POST') {
             $expires = date('Y-m-d H:i:s', strtotime('+1 hour'));
             
             // Save token to database
-            $updateStmt = $pdo->prepare("UPDATE users SET reset_token = ?, reset_expires = ? WHERE email = ?");
+            $updateStmt = $pdo->prepare("UPDATE user SET reset_token = ?, reset_expires = ? WHERE email = ?");
             if ($updateStmt->execute([$reset_token, $expires, $email])) {
                 // Create reset link
                 $resetLink = "http://" . $_SERVER['HTTP_HOST'] . "/ONLINE-SHOP/password-reset.php?step=reset&token=" . $reset_token;
@@ -57,7 +57,7 @@ if ($step == 'reset' && $_SERVER['REQUEST_METHOD'] == 'POST') {
         $error = "Passwords do not match";
     } else {
         // Verify token is valid and not expired
-        $stmt = $pdo->prepare("SELECT id FROM users WHERE reset_token = ? AND reset_expires > NOW()");
+        $stmt = $pdo->prepare("SELECT id FROM user WHERE reset_token = ? AND reset_expires > NOW()");
         $stmt->execute([$token]);
         
         if ($stmt->rowCount() > 0) {
@@ -65,7 +65,7 @@ if ($step == 'reset' && $_SERVER['REQUEST_METHOD'] == 'POST') {
             $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
             
             // Update password and clear reset token
-            $updateStmt = $pdo->prepare("UPDATE users SET password_hash = ?, reset_token = NULL, reset_expires = NULL WHERE reset_token = ?");
+            $updateStmt = $pdo->prepare("UPDATE user SET password_hash = ?, reset_token = NULL, reset_expires = NULL WHERE reset_token = ?");
             
             if ($updateStmt->execute([$hashed_password, $token])) {
                 $success = "Password has been reset successfully! You can now <a href='login.php'>login</a> with your new password.";
