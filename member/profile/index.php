@@ -19,9 +19,12 @@ include '../../templates/header.php';
 <div class="profile-layout">
 
     <div class="profile-sidebar card">
-        <?php if (!empty($user['photo_url'])): ?>
-            <img src="<?php echo BASE_URL; ?>assets/uploads/profiles/<?php echo htmlspecialchars($user['photo_url']); ?>"
-                 alt="Profile Photo" 
+        <?php
+        $photoUrl = $user['photo_url'] ?? '';
+        if (!empty($photoUrl) && $photoUrl !== 'default.jpg'):
+        ?>
+            <img src="<?php echo BASE_URL; ?>assets/uploads/profiles/<?php echo htmlspecialchars($photoUrl); ?>"
+                 alt="Profile Photo"
                  class="profile-avatar">
         <?php else: ?>
             <div class="profile-avatar-placeholder">&#128100;</div>

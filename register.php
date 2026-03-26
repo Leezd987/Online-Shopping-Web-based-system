@@ -54,6 +54,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Passwords do not match';
     }
     
+    if (!empty($phone) && !preg_match('/^\d{3}-\d{7,8}$/', $phone)) {
+        $errors[] = 'Phone number must be in the format 01X-XXXXXXX or 01X-XXXXXXXX';
+    }
+    
     // Check username exists
     if (empty($errors)) {
         $stmt = $pdo->prepare("SELECT id FROM user WHERE username = ?");
@@ -75,25 +79,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Handle profile photo upload
     $photo_filename = 'default.jpg';
     if (empty($errors) && isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {
-        $upload_dir = 'uploads/profiles/';
-        
-        if (!file_exists($upload_dir)) {
-            mkdir($upload_dir, 0777, true);
+        if (!defined('UPLOAD_PATH_PROFILES')) {
+            define('UPLOAD_PATH_PROFILES', $_SERVER['DOCUMENT_ROOT'] . '/assets/uploads/profiles/');
         }
-        
-        $file_ext = strtolower(pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION));
-        $allowed_types = ['jpg', 'jpeg', 'png', 'gif'];
-        
+
+        if (!file_exists(UPLOAD_PATH_PROFILES)) {
+            mkdir(UPLOAD_PATH_PROFILES, 0777, true);
+        }
+
+        $file_ext     = strtolower(pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION));
+        $allowed_types = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+
         if (in_array($file_ext, $allowed_types)) {
-            $photo_filename = uniqid() . '.' . $file_ext;
-            $upload_path = $upload_dir . $photo_filename;
-            
+            $photo_filename = 'user_' . uniqid() . '.' . $file_ext;
+            $upload_path    = UPLOAD_PATH_PROFILES . $photo_filename;
+
             if (!move_uploaded_file($_FILES['photo']['tmp_name'], $upload_path)) {
                 $errors[] = 'Failed to upload photo';
                 $photo_filename = 'default.jpg';
             }
         } else {
-            $errors[] = 'Only JPG, PNG, GIF files are allowed';
+            $errors[] = 'Only JPG, PNG, GIF, WEBP files are allowed';
         }
     }
     
@@ -101,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
         
-        $stmt = $pdo->prepare("INSERT INTO user (username, name, email, password_hash, photo_url, phone, address, city, postal_code, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())");
+        $stmt = $pdo->prepare("INSERT INTO user (username, full_name, email, password_hash, photo_url, phone, address, city, postal_code, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())");
         
         if ($stmt->execute([$username, $name, $email, $hashed_password, $photo_filename, $phone, $address, $city, $postal_code, $selected_role])) {
             $success = "Registration successful! You can now <a href='login.php'>login</a>.";
@@ -286,7 +292,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="form-row">
                 <div class="form-group">
                     <label>Phone</label>
-                    <input type="text" name="phone" value="<?php echo htmlspecialchars($phone); ?>">
+                    <input type="text" name="phone" value="<?php echo htmlspecialchars($phone); ?>" pattern="\d{3}-\d{7,8}">
+                    <small>Format: 01X-XXXXXXX or 01X-XXXXXXXX</small>
                 </div>
                 
                 <div class="form-group">
@@ -316,7 +323,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label>Register As *</label>
                 <div class="role-options">
                     <label>
-                        <input type="radio" name="role" value="user" <?php echo $selected_role == 'user' ? 'checked' : ''; ?>>
+                        <input type="radio" name="role" value="member" <?php echo $selected_role == 'member' ? 'checked' : ''; ?>>
                         👤 User (Normal Member)
                     </label>
                     <label>
@@ -338,6 +345,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <script>
+// Phone auto-format
+document.querySelector('input[name="phone"]').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, ''); // strip non-digits
+    if (value.length > 3) {
+        value = value.slice(0, 3) + '-' + value.slice(3, 11); // max 3+8 digits
+    }
+    e.target.value = value;
+});
+
 // Photo preview
 document.getElementById('photo-input').addEventListener('change', function(e) {
     const preview = document.getElementById('photo-preview');

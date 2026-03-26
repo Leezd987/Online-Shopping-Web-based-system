@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
     if ($e = validateRequired($currentPw, 'Current password')) $pwErrors[] = $e;
     if ($e = validateRequired($newPw, 'New password'))          $pwErrors[] = $e;
-    if ($e = validateMinLength($newPw, 'New password', 8))      $pwErrors[] = $e;
+    if ($e = validateMinLength($newPw, 'New password', 6))      $pwErrors[] = $e;
     if ($e = validatePasswordMatch($newPw, $confirmPw))         $pwErrors[] = $e;
 
     if (empty($pwErrors)) {
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $row = $stmt2->fetch();
 
         if (!password_verify($currentPw, $row['password_hash'])) {
-            $pwErrors[] = "Current password is incorrect.";
+            $pwErrors[] = "❌ Current password is incorrect.";
         } elseif ($newPw === $currentPw) {
             $pwErrors[] = "New password must be different from your current password.";
         }
@@ -66,13 +66,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     // Strict phone: must contain a hyphen, digits after hyphen must be 7 or 8
     if (!empty($phone)) {
         if (strpos($phone, '-') === false) {
-            $errors[] = "Phone number must include a hyphen (e.g. 012-3456789).";
+            $errors[] = "Phone number must include a hyphen.";
         } else {
             $parts      = explode('-', $phone, 2);
             $afterHyphen = preg_replace('/\D/', '', $parts[1] ?? '');
             $len         = strlen($afterHyphen);
             if ($len < 7 || $len > 8) {
-                $errors[] = "Phone number must have 7 or 8 digits after the hyphen (e.g. 012-3456789).";
+                $errors[] = "Phone number must have 7 or 8 digits after the hyphen (e.g. 01X-XXXXXXX or 01X-XXXXXXXX).";
             }
         }
     }
@@ -189,7 +189,7 @@ include '../../templates/header.php';
                            class="form-control">
                     <small class="text-muted">
                         Format: <strong>prefix-number</strong> with 7–8 digits after the hyphen
-                        (e.g. 012-3456789 or 03-88801234)
+                        (e.g. 01X-XXXXXXX or 01X-XXXXXXXX)
                     </small>
                     <div id="phone-error" class="field-error" style="color:#dc3545; font-size:13px; margin-top:4px; display:none;"></div>
                 </div>
@@ -228,7 +228,7 @@ include '../../templates/header.php';
                     <div class="form-group">
                         <label for="new_password">New Password</label>
                         <input type="password" id="new_password" name="new_password"
-                               class="form-control" placeholder="At least 8 characters" required>
+                               class="form-control" placeholder="At Least 6 Characters" required>
                         <div id="pw-strength" style="font-size:13px; margin-top:5px;"></div>
                     </div>
                     <div class="form-group">
@@ -338,7 +338,7 @@ $(function () {
         if (!val) return null; // optional field
 
         if (val.indexOf('-') === -1) {
-            return 'Phone number must include a hyphen (e.g. 012-3456789).';
+            return 'Phone number must include a hyphen.';
         }
         var parts       = val.split('-');
         var afterHyphen = parts[1].replace(/\D/g, '');
@@ -386,7 +386,7 @@ $(function () {
         var pw = $(this).val();
         if (!pw) { $('#pw-strength').text(''); return; }
         var score = 0;
-        if (pw.length >= 8)          score++;
+        if (pw.length >= 6)          score++;
         if (/[A-Z]/.test(pw))        score++;
         if (/[0-9]/.test(pw))        score++;
         if (/[^A-Za-z0-9]/.test(pw)) score++;
@@ -413,8 +413,8 @@ $(function () {
     $('#pw-form').on('submit', function (e) {
         var pw   = $('#new_password').val();
         var conf = $('#confirm_password').val();
-        if (pw.length < 8) {
-            alert('New password must be at least 8 characters.');
+        if (pw.length < 6) {
+            alert('New password must be at least 6 characters.');
             e.preventDefault(); return;
         }
         if (pw !== conf) {
