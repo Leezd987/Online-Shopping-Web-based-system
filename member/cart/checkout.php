@@ -175,7 +175,7 @@ include '../../templates/header.php';
                     <small class="hint">
                         Format: prefix<strong>-</strong>number with 7–8 digits after the hyphen
                     </small>
-                    <div id="phone-error" class="field-error" style="display:none;"></div>
+                    <div id="phone-error" class="field-error"></div>
                 </div>
 
                 <div class="form-group">
@@ -250,112 +250,5 @@ include '../../templates/header.php';
     </div>
 
 </div><!-- /.checkout-layout -->
-
-<style>
-.alert { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; font-size: 14px; }
-.alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-
-.checkout-layout {
-    display: flex;
-    gap: 30px;
-    align-items: flex-start;
-}
-.checkout-form-col    { flex: 3; }
-.checkout-summary-col { flex: 2; position: sticky; top: 20px; }
-
-.checkout-section {
-    background: #f8f9fa;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    padding: 22px;
-    margin-bottom: 20px;
-}
-.checkout-section h3 { margin-top: 0; margin-bottom: 18px; }
-
-.form-group { margin-bottom: 16px; }
-.form-group label {
-    display: block; font-weight: 600;
-    margin-bottom: 5px; font-size: 14px;
-}
-.required { color: #dc3545; }
-.form-control {
-    width: 100%; padding: 8px 10px;
-    border: 1px solid #ccc; border-radius: 4px;
-    font-size: 14px; box-sizing: border-box;
-    transition: border-color .2s;
-}
-.form-control:focus { outline: none; border-color: #007bff; }
-.hint { font-size: 12px; color: #888; }
-.field-error { font-size: 13px; color: #dc3545; margin-top: 4px; }
-
-.order-summary-table {
-    width: 100%; border-collapse: collapse; font-size: 14px;
-}
-.order-summary-table th,
-.order-summary-table td {
-    padding: 8px 10px; border-bottom: 1px solid #ddd; text-align: left;
-}
-.order-summary-table thead th { background: #333; color: #fff; }
-.order-summary-table tfoot td { background: #f0f0f0; }
-.grand-total-row td { font-size: 16px; background: #e9ecef !important; }
-
-.btn { display:inline-block; padding:8px 18px; border:none; border-radius:4px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; transition:opacity .15s; }
-.btn:hover { opacity:.85; }
-.btn-success  { background:#28a745; color:#fff; }
-.btn-secondary{ background:#6c757d; color:#fff; }
-.btn-lg { padding:11px 28px; font-size:16px; }
-</style>
-
-<script>
-$(function () {
-
-    /* ── Phone validation (same rule as profile edit) ── */
-    function checkPhone(val) {
-        if (!val) return null;
-        if (val.indexOf('-') === -1) {
-            return 'Phone number must include a hyphen (e.g. 012-3456789).';
-        }
-        var afterHyphen = val.split('-')[1].replace(/\D/g, '');
-        if (afterHyphen.length < 7 || afterHyphen.length > 8) {
-            return 'Phone must have 7 or 8 digits after the hyphen.';
-        }
-        return null;
-    }
-
-    $('#ship_phone').on('input blur', function () {
-        var msg = checkPhone($.trim($(this).val()));
-        if (msg) {
-            $('#phone-error').text(msg).show();
-            $(this).css('border-color', '#dc3545');
-        } else {
-            $('#phone-error').hide();
-            $(this).css('border-color', '');
-        }
-    });
-
-    /* ── Submit guard ── */
-    $('#checkout-form').on('submit', function (e) {
-        var name    = $.trim($('#ship_name').val());
-        var address = $.trim($('#ship_address').val());
-        var phone   = $.trim($('#ship_phone').val());
-
-        if (!name) {
-            alert('Full name is required.');
-            e.preventDefault(); return;
-        }
-        if (!address) {
-            alert('Delivery address is required.');
-            e.preventDefault(); return;
-        }
-        var phoneMsg = checkPhone(phone);
-        if (phoneMsg) {
-            $('#phone-error').text(phoneMsg).show();
-            $('#ship_phone').css('border-color', '#dc3545');
-            e.preventDefault();
-        }
-    });
-
-});
-</script>
 
 <?php include '../../templates/footer.php'; ?>

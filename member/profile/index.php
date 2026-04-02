@@ -4,20 +4,20 @@ require_once '../../includes/config.php';
 require_once '../../includes/auth.php';
 require_once '../../includes/html_helpers.php';
 requireMember();
-
+ 
 $stmt = $pdo->prepare("SELECT * FROM user WHERE id = ?");
 $stmt->execute([$_SESSION['user_id']]);
 $user = $stmt->fetch();
-
+ 
 include '../../templates/header.php';
 ?>
-
+ 
 <h1 class="page-title">My Profile</h1>
-
+ 
 <?php showFlash('success'); showFlash('error'); ?>
-
+ 
 <div class="profile-layout">
-
+ 
     <div class="profile-sidebar card">
         <?php
         $photoUrl = $user['photo_url'] ?? '';
@@ -37,7 +37,7 @@ include '../../templates/header.php';
             Joined <?php echo date('M Y', strtotime($user['created_at'])); ?>
         </p>
     </div>
-
+ 
     <div style="flex:1;">
         <div class="card">
             <h3>Account Information</h3>
@@ -74,7 +74,7 @@ include '../../templates/header.php';
             </div>
         </div>
     </div>
-
+ 
 </div>
-
+ 
 <?php include '../../templates/footer.php'; ?>

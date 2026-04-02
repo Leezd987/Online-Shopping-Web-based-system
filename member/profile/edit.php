@@ -139,10 +139,10 @@ include '../../templates/header.php';
                      class="profile-avatar profile-avatar">
             <?php else: ?>
                 <div class="profile-avatar-placeholder" id="avatar-placeholder">&#128100;</div>
-                <img src="" alt="" class="profile-avatar" id="avatar-preview" style="display:none;">
+                <img src="" alt="" class="profile-avatar avatar-preview-hidden" id="avatar-preview" >
             <?php endif; ?>
 
-            <p class="text-muted" id="drop-hint" style="font-size:12px; margin-top:8px;">
+            <p class="text-muted" id="drop-hint" >
                 Drag &amp; drop a photo here<br>or click below to choose
             </p>
         </div>
@@ -152,12 +152,12 @@ include '../../templates/header.php';
             open a file picker without a direct click on the input itself.
             No JS needed — the browser handles it natively.
         -->
-        <label for="photo-file" class="btn btn-secondary btn-sm"
+        <label for="photo-file" class="btn btn-secondary btn-sm choose-file-label"
                style="display:block; margin-top:10px; width:100%;
                       box-sizing:border-box; text-align:center; cursor:pointer;">
             Choose File
         </label>
-        <small class="text-muted" style="display:block; margin-top:6px;">
+        <small class="text-muted" >
             Max 2MB &mdash; JPG, PNG, GIF or WEBP
         </small>
     </div>
@@ -174,7 +174,7 @@ include '../../templates/header.php';
                 <input type="hidden" name="action" value="update_profile">
                 <input type="file" id="photo-file" name="photo"
                        accept="image/jpeg,image/png,image/gif,image/webp"
-                       style="display:none;">
+                       >
 
                 <div class="form-row">
                     <?php inputField('Full Name', 'full_name', 'text', $fullName, true); ?>
@@ -191,7 +191,7 @@ include '../../templates/header.php';
                         Format: <strong>prefix-number</strong> with 7–8 digits after the hyphen
                         (e.g. 01X-XXXXXXX or 01X-XXXXXXXX)
                     </small>
-                    <div id="phone-error" class="field-error" style="color:#dc3545; font-size:13px; margin-top:4px; display:none;"></div>
+                    <div id="phone-error" class="field-error" ></div>
                 </div>
 
                 <?php textareaField('Delivery Address', 'address', $address, 3); ?>
@@ -204,7 +204,7 @@ include '../../templates/header.php';
         </div>
 
         <!-- ── Change Password card ─────────────────────────── -->
-        <div class="card" style="margin-top:0;">
+        <div class="card card--no-top-margin">
             <h3>Change Password</h3>
 
             <?php if (!empty($pwErrors)): ?>
@@ -229,13 +229,13 @@ include '../../templates/header.php';
                         <label for="new_password">New Password</label>
                         <input type="password" id="new_password" name="new_password"
                                class="form-control" placeholder="At Least 6 Characters" required>
-                        <div id="pw-strength" style="font-size:13px; margin-top:5px;"></div>
+                        <div id="pw-strength" ></div>
                     </div>
                     <div class="form-group">
                         <label for="confirm_password">Confirm New Password</label>
                         <input type="password" id="confirm_password" name="confirm_password"
                                class="form-control" required>
-                        <div id="pw-match" style="font-size:13px; margin-top:5px;"></div>
+                        <div id="pw-match" ></div>
                     </div>
                 </div>
 
@@ -244,186 +244,5 @@ include '../../templates/header.php';
         </div>
     </div>
 </div>
-
-<style>
-#drop-zone {
-    border: 2px dashed #ccc;
-    border-radius: 10px;
-    padding: 14px 10px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color .2s, background .2s;
-}
-#drop-zone.drag-over {
-    border-color: #e94560;
-    background: #fff0f3;
-}
-#drop-zone.drag-over #drop-hint {
-    color: #e94560;
-}
-</style>
-
-<script>
-$(function () {
-
-    var ALLOWED = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-    var MAX_SIZE = 2 * 1024 * 1024;
-    var fileInput = document.getElementById('photo-file');
-
-    // ── Handle a chosen File object ──────────────────────────
-    function applyFile(file) {
-        if (!file) return;
-        if (ALLOWED.indexOf(file.type) === -1) {
-            alert('Only JPG, PNG, GIF and WEBP images are allowed.');
-            return;
-        }
-        if (file.size > MAX_SIZE) {
-            alert('File size must not exceed 2MB.');
-            return;
-        }
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-            $('#avatar-placeholder').hide();
-            $('#avatar-preview').attr('src', ev.target.result).show();
-            $('#drop-hint').text('Photo ready — click Save Changes to upload');
-        };
-        reader.readAsDataURL(file);
-    }
-
-    // ── Native file-picker change ────────────────────────────
-    // The "Choose File" label points to #photo-file, so the browser
-    // opens the picker natively. We just preview the result here.
-    $(fileInput).on('change', function () {
-        applyFile(this.files[0]);
-    });
-
-    // ── Clicking the drop zone opens the file picker ─────────
-    // Use a real click on the input (not jQuery trigger) via a
-    // temporary label trick: we dispatch a MouseEvent so the browser
-    // treats it as a trusted gesture.
-    $('#drop-zone').on('click', function () {
-        fileInput.click();
-    });
-
-    // ── Drag-and-drop ────────────────────────────────────────
-    $('#drop-zone').on('dragover dragenter', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        $(this).addClass('drag-over');
-    });
-
-    $('#drop-zone').on('dragleave dragend', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        $(this).removeClass('drag-over');
-    });
-
-    $('#drop-zone').on('drop', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        $(this).removeClass('drag-over');
-        var file = e.originalEvent.dataTransfer.files[0];
-        if (!file) return;
-        // Inject dropped file into the real input so it submits with the form
-        try {
-            var dt = new DataTransfer();
-            dt.items.add(file);
-            fileInput.files = dt.files;
-        } catch (ex) { /* DataTransfer not supported — file won't submit but preview will show */ }
-        applyFile(file);
-    });
-
-    // ── Phone validation ─────────────────────────────────────
-    function validatePhone(val) {
-        if (!val) return null; // optional field
-
-        if (val.indexOf('-') === -1) {
-            return 'Phone number must include a hyphen.';
-        }
-        var parts       = val.split('-');
-        var afterHyphen = parts[1].replace(/\D/g, '');
-        if (afterHyphen.length < 7 || afterHyphen.length > 8) {
-            return 'Phone number must have 7 or 8 digits after the hyphen.';
-        }
-        return null;
-    }
-
-    $('#phone').on('input blur', function () {
-        var msg = validatePhone($.trim($(this).val()));
-        if (msg) {
-            $('#phone-error').text(msg).show();
-            $(this).css('border-color', '#dc3545');
-        } else {
-            $('#phone-error').hide();
-            $(this).css('border-color', '');
-        }
-    });
-
-    // ── Profile form submit guard ────────────────────────────
-    $('#edit-form').on('submit', function (e) {
-        var name  = $.trim($('#full_name').val());
-        var email = $.trim($('#email').val());
-        var phone = $.trim($('#phone').val());
-
-        if (!name) {
-            alert('Full name is required.');
-            e.preventDefault(); return;
-        }
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            alert('Please enter a valid email address.');
-            e.preventDefault(); return;
-        }
-        var phoneMsg = validatePhone(phone);
-        if (phoneMsg) {
-            $('#phone-error').text(phoneMsg).show();
-            $('#phone').css('border-color', '#dc3545');
-            e.preventDefault();
-        }
-    });
-
-    // ── Password strength indicator ──────────────────────────
-    $('#new_password').on('input', function () {
-        var pw = $(this).val();
-        if (!pw) { $('#pw-strength').text(''); return; }
-        var score = 0;
-        if (pw.length >= 6)          score++;
-        if (/[A-Z]/.test(pw))        score++;
-        if (/[0-9]/.test(pw))        score++;
-        if (/[^A-Za-z0-9]/.test(pw)) score++;
-        var labels = ['', '⚠️ Weak', '🟡 Fair', '🟢 Good', '✅ Strong'];
-        var colors = ['', '#dc3545', '#e0a000', '#28a745', '#007bff'];
-        $('#pw-strength').text('Strength: ' + labels[score]).css('color', colors[score]);
-        // also re-check match
-        $('#confirm_password').trigger('input');
-    });
-
-    // ── Password match indicator ─────────────────────────────
-    $('#confirm_password').on('input', function () {
-        var pw   = $('#new_password').val();
-        var conf = $(this).val();
-        if (!conf) { $('#pw-match').text(''); return; }
-        if (pw === conf) {
-            $('#pw-match').text('✅ Passwords match').css('color', '#28a745');
-        } else {
-            $('#pw-match').text('❌ Passwords do not match').css('color', '#dc3545');
-        }
-    });
-
-    // ── Password form submit guard ───────────────────────────
-    $('#pw-form').on('submit', function (e) {
-        var pw   = $('#new_password').val();
-        var conf = $('#confirm_password').val();
-        if (pw.length < 6) {
-            alert('New password must be at least 6 characters.');
-            e.preventDefault(); return;
-        }
-        if (pw !== conf) {
-            alert('Passwords do not match.');
-            e.preventDefault();
-        }
-    });
-
-});
-</script>
 
 <?php include '../../templates/footer.php'; ?>
