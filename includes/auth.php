@@ -35,6 +35,7 @@ function isLoggedIn() {
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
             $_SESSION['user_role'] = $user['role'];
+            $_SESSION['full_name'] = $user['full_name'];
             return true;
         }
     }
