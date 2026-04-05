@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
             $_SESSION['user_role'] = $user['role'];
+            $_SESSION['full_name'] = $user['full_name'];
             
             //Remember me handling 
             if($remember){
@@ -73,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <input type="password" name="password" style="width: 100%; padding: 8px;" required>
         </div>
         
-        <div style ="margin-buttom: 15px;">
+        <div style ="margin-bottom: 15px;">
             <label>
                 <input type="checkbox" name ="remember"> Remember Me
             </label>
@@ -83,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </button>
 
         <div style="margin-top: 15px;">
-            <a href="password-reset.php" style="colour: #007bff;">Forgot Password?
+            <a href="password-reset.php" style="color: #007bff;">Forgot Password?
     </a>
         </div>
     </form>
