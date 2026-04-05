@@ -11,7 +11,7 @@ if (isLoggedIn()) {
 $error = '';
 $success = '';
 $username = '';
-$name = '';
+$full_name = '';
 $email = '';
 $phone = '';
 $address = '';
@@ -21,7 +21,7 @@ $selected_role = 'user';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
-    $name = trim($_POST['name'] ?? '');
+    $full_name = trim($_POST['full_name'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $phone = trim($_POST['phone'] ?? '');
     $address = trim($_POST['address'] ?? '');
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Username must be at least 3 characters';
     }
     
-    if (empty($name)) {
+    if (empty($full_name)) {
         $errors[] = 'Full name is required';
     }
     
@@ -109,9 +109,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         $stmt = $pdo->prepare("INSERT INTO user (username, full_name, email, password_hash, photo_url, phone, address, city, postal_code, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())");
         
-        if ($stmt->execute([$username, $name, $email, $hashed_password, $photo_filename, $phone, $address, $city, $postal_code, $selected_role])) {
+        if ($stmt->execute([$username, $full_name, $email, $hashed_password, $photo_filename, $phone, $address, $city, $postal_code, $selected_role])) {
             $success = "Registration successful! You can now <a href='login.php'>login</a>.";
-            $username = $name = $email = $phone = $address = $city = $postal_code = '';
+            $username = $full_name = $email = $phone = $address = $city = $postal_code = '';
             $_POST = array();
         } else {
             $errors[] = "Registration failed. Please try again.";
@@ -267,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 <div class="form-group">
                     <label>Full Name *</label>
-                    <input type="text" name="name" value="<?php echo htmlspecialchars($name); ?>" required>
+                    <input type="text" name="full_name" value="<?php echo htmlspecialchars($name); ?>" required>
                 </div>
             </div>
             
