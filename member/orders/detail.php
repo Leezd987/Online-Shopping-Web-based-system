@@ -31,6 +31,26 @@ if (!$order) {
     exit();
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order'])) {
+    // Only allow cancellation for pending orders
+    if ($order['status'] == 'pending') {
+        $stmt = $pdo->prepare("UPDATE order_detail SET status = 'cancelled' WHERE id = ? AND user_id = ?");
+        if ($stmt->execute([$orderId, $userId])) {
+            $_SESSION['success'] = "Order #$orderId has been cancelled successfully.";
+            header("Location: detail.php?id=$orderId");
+            exit();
+        } else {
+            $_SESSION['error'] = "Failed to cancel order. Please try again.";
+            header("Location: detail.php?id=$orderId");
+            exit();
+        }
+    } else {
+        $_SESSION['error'] = "Only pending orders can be cancelled.";
+        header("Location: detail.php?id=$orderId");
+        exit();
+    }
+}
+
 // Fetch order line items joined with product info
 $stmt = $pdo->prepare(
     "SELECT o.quantity,
@@ -57,6 +77,18 @@ $badge = $statusBadge[$order['status']] ?? ['label' => ucfirst($order['status'])
 
 include '../../templates/header.php';
 ?>
+
+<?php if (isset($_SESSION['success'])): ?>
+    <div style="background: #d4edda; color: #155724; padding: 12px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #c3e6cb;">
+        <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
+    </div>
+<?php endif; ?>
+
+<?php if (isset($_SESSION['error'])): ?>
+    <div style="background: #f8d7da; color: #721c24; padding: 12px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #f5c6cb;">
+        <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
+    </div>
+<?php endif; ?>
 
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
     <h2 style="margin:0;">Order #<?php echo $order['id']; ?></h2>
@@ -139,6 +171,23 @@ include '../../templates/header.php';
                 </tr>
                 <?php endif; ?>
             </table>
+
+            <?php if ($order['status'] == 'pending'): ?>
+            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #ddd;">
+                <form method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? This action cannot be undone.');">
+                    <button type="submit" name="cancel_order" 
+                            style="background: #dc3545; color: white; padding: 10px 20px; 
+                                   border: none; border-radius: 5px; cursor: pointer; 
+                                   width: 100%; font-size: 14px; font-weight: bold;">
+                        ❌ Cancel Order
+                    </button>
+                </form>
+                <p style="font-size: 12px; color: #888; margin-top: 8px; text-align: center;">
+                    Only pending orders can be cancelled.
+                </p>
+            </div>
+        <?php endif; ?>
+
         </div>
 
         <a href="index.php" class="btn btn-secondary" style="display:block; text-align:center;">

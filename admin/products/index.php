@@ -42,8 +42,48 @@ $products = $stmt->fetchAll();
 // Get categories for filter dropdown
 $categories = $pdo->query("SELECT * FROM category ORDER BY name")->fetchAll();
 
+$stmt = $pdo->prepare("
+    SELECT p.id, p.name, p.price, p.image_url,
+           SUM(o.quantity) as total_sold,
+           SUM(o.quantity * o.unit_price) as total_revenue
+    FROM orders o
+    LEFT JOIN product p ON o.product_id = p.id
+    GROUP BY o.product_id
+    ORDER BY total_sold DESC
+    LIMIT 5
+");
+$stmt->execute();
+$top_products = $stmt->fetchAll();
+
 include '../../templates/header.php';
 ?>
+
+<?php if (!empty($top_products)): ?>
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; padding: 20px; margin-bottom: 30px; color: white;">
+    <h2 style="margin: 0 0 15px 0; color: white;">🏆 Top Selling Products</h2>
+    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px;">
+        <?php $rank = 1; ?>
+        <?php foreach ($top_products as $product): ?>
+        <div style="background: rgba(255,255,255,0.15); border-radius: 8px; padding: 12px; text-align: center;">
+            <div style="font-size: 28px; margin-bottom: 5px;">
+                <?php if ($rank == 1): ?>🥇
+                <?php elseif ($rank == 2): ?>🥈
+                <?php elseif ($rank == 3): ?>🥉
+                <?php else: echo "#$rank"; endif; ?>
+            </div>
+            <?php if ($product['image_url']): ?>
+                <img src="../../assets/uploads/products/<?php echo $product['image_url']; ?>" 
+                     style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%; margin: 5px 0;">
+            <?php endif; ?>
+            <div style="font-weight: bold; font-size: 13px;"><?php echo htmlspecialchars($product['name']); ?></div>
+            <div style="font-size: 18px; font-weight: bold;"><?php echo $product['total_sold']; ?> sold</div>
+            <div style="font-size: 12px; opacity: 0.8;">RM <?php echo number_format($product['total_revenue'], 2); ?></div>
+        </div>
+        <?php $rank++; ?>
+        <?php endforeach; ?>
+    </div>
+</div>
+<?php endif; ?>
 
 <h2>Manage Products</h2>
 
