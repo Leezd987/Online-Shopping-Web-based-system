@@ -108,18 +108,101 @@ include 'templates/header.php';
             <!-- Add to cart section -->
             <?php if ($product['stock_quantity'] > 0): ?>
                 <?php if (isset($_SESSION['user_id'])): ?>
-                    <form action="member/cart/add.php" method="post" style="display: flex; gap: 10px; align-items: center;">
-                        <input type="hidden" name="product_id" value="<?php echo $product['id']; ?>">
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="hidden" id="ajax-product-id" value="<?php echo $product['id']; ?>">
                         <div>
-                            <label for="quantity" style="display: block; margin-bottom: 5px;">Quantity:</label>
-                            <input type="number" id="quantity" name="quantity" value="1" min="1" max="<?php echo $product['stock_quantity']; ?>" 
-                                   style="width: 80px; padding: 8px; border: 1px solid #ddd; border-radius: 3px;">
+                            <label for="ajax-quantity" style="display: block; margin-bottom: 5px;">Quantity:</label>
+                            <input type="number" id="ajax-quantity" value="1" min="1" max="<?php echo $product['stock_quantity']; ?>" 
+                                style="width: 80px; padding: 8px; border: 1px solid #ddd; border-radius: 3px;">
                         </div>
-                        <button type="submit" 
+                        <button id="ajax-add-to-cart" 
                                 style="background: #28a745; color: white; padding: 10px 30px; border: none; border-radius: 3px; cursor: pointer; font-size: 16px;">
                             Add to Cart
                         </button>
-                    </form>
+                    </div>
+                    <div id="ajax-cart-message" style="margin-top: 10px; display: none; padding: 10px; border-radius: 5px;"></div>
+                    
+                    <script>
+                    document.getElementById('ajax-add-to-cart').addEventListener('click', function(e) {
+                        e.preventDefault();
+                        
+                        var btn = this;
+                        var productId = document.getElementById('ajax-product-id').value;
+                        var quantity = document.getElementById('ajax-quantity').value;
+                        var messageDiv = document.getElementById('ajax-cart-message');
+                        
+                        btn.disabled = true;
+                        btn.textContent = 'Adding...';
+                        messageDiv.style.display = 'none';
+                        messageDiv.className = '';
+                        
+                        fetch('member/cart/add.php', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: 'product_id=' + encodeURIComponent(productId) + '&quantity=' + encodeURIComponent(quantity)
+                        })
+                        .then(function(response) {
+                            return response.json().then(function(data) {
+                                return { status: response.status, body: data };
+                            });
+                        })
+                        .then(function(result) {
+                            if (result.body.success) {
+                                messageDiv.textContent = result.body.message;
+                                messageDiv.className = 'alert-success';
+                                messageDiv.style.display = 'block';
+                                
+                                // Update cart count
+                                var cartCountSpan = document.getElementById('cart-count');
+                                if (cartCountSpan && result.body.cart_count !== undefined) {
+                                    cartCountSpan.textContent = result.body.cart_count;
+                                }
+                            } else {
+                                messageDiv.textContent = result.body.message;
+                                messageDiv.className = 'alert-error';
+                                messageDiv.style.display = 'block';
+                            }
+                            
+                            setTimeout(function() {
+                                messageDiv.style.display = 'none';
+                            }, 3000);
+                        })
+                        .catch(function(error) {
+                            messageDiv.textContent = 'Network error. Please try again.';
+                            messageDiv.className = 'alert-error';
+                            messageDiv.style.display = 'block';
+                            
+                            setTimeout(function() {
+                                messageDiv.style.display = 'none';
+                            }, 3000);
+                        })
+                        .finally(function() {
+                            btn.disabled = false;
+                            btn.textContent = 'Add to Cart';
+                        });
+                    });
+                    </script>
+                    
+                    <style>
+                    .alert-success {
+                        background: #d4edda;
+                        color: #155724;
+                        padding: 10px;
+                        border-radius: 5px;
+                        border: 1px solid #c3e6cb;
+                    }
+                    .alert-error {
+                        background: #f8d7da;
+                        color: #721c24;
+                        padding: 10px;
+                        border-radius: 5px;
+                        border: 1px solid #f5c6cb;
+                    }
+                    </style>
+                    
                 <?php else: ?>
                     <div style="background: #e9ecef; padding: 15px; border-radius: 5px;">
                         <p style="margin: 0;">Please <a href="login.php" style="color: #007bff;">login</a> to add items to your cart.</p>
@@ -130,8 +213,6 @@ include 'templates/header.php';
                     <p style="margin: 0;">Sorry, this product is currently out of stock.</p>
                 </div>
             <?php endif; ?>
-        </div>
-    </div>
     
     <!-- Related products section -->
     <?php if (!empty($related_products)): ?>

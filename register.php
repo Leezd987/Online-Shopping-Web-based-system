@@ -267,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 <div class="form-group">
                     <label>Full Name *</label>
-                    <input type="text" name="full_name" value="<?php echo htmlspecialchars($name); ?>" required>
+                    <input type="text" name="full_name" value="<?php echo htmlspecialchars($full_name); ?>" required>
                 </div>
             </div>
             

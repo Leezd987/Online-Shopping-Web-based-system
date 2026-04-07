@@ -1,6 +1,7 @@
 <?php
 require_once '../../includes/config.php';
 require_once '../../includes/auth.php';
+require_once '../../includes/cart_helper.php';
 
 // Check if user is admin
 if (!isAdmin()) {
@@ -75,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     <div class="form-group">
         <label>Stock Quantity:</label>
-        <input type="number" name="stock_quantity" class="form-control" required>
+        <input type="number" name="stock_quantity" class="form-control" required min="0">
     </div>
     
     <div class="form-group">

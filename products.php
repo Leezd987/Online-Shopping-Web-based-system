@@ -119,9 +119,13 @@ include 'templates/header.php';
             </a>
             
             <?php if ($product['stock_quantity'] > 0 && isset($_SESSION['user_id'])): ?>
-                <a href="member/cart/add.php?id=<?php echo $product['id']; ?>" 
-                   style="display: inline-block; background: #28a745; color: white; padding: 8px 15px; text-decoration: none; border-radius: 3px; margin-top: 10px; margin-left: 5px;">
-                    Add to Cart
+                <form class="add-to-cart-form" action="member/cart/add.php" method="post" style="display: inline-block; margin-top: 10px; margin-left: 5px;">
+            <input type="hidden" name="product_id" value="<?php echo $product['id']; ?>">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" style="background: #28a745; color: white; padding: 8px 15px; border: none; border-radius: 3px; cursor: pointer;">
+                Add to Cart
+    </button>
+</form>
                 </a>
             <?php endif; ?>
         </div>

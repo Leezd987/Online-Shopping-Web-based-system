@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim($_POST['description'] ?? '');
     
     // Validation
-    if (empty($name) || empty($category_id) || empty($price) || empty($stock)) {
+    if (empty($name) || empty($category_id) || empty($price) || $stock === '' || $stock === null) {
         $error = 'All fields except image are required';
     } elseif (!is_numeric($price) || $price <= 0) {
         $error = 'Price must be a positive number';
@@ -154,7 +154,7 @@ include '../../templates/header.php';
         <div style="margin-bottom: 15px;">
             <label style="display: block; margin-bottom: 5px; font-weight: bold;">Stock Quantity:</label>
             <input type="number" name="stock_quantity" value="<?php echo $product['stock_quantity']; ?>" 
-                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;" required>
+                 min="0" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;" required>
         </div>
         
         <div style="margin-bottom: 15px;">

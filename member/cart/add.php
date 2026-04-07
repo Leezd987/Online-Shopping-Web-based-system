@@ -9,7 +9,7 @@ $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
 
 function jsonOut(bool $ok, string $msg, array $extra = []): never {
     header('Content-Type: application/json');
-    http_response_code($ok ? 200 : 400);
+    http_response_code(200);
     echo json_encode(array_merge(['success' => $ok, 'message' => $msg], $extra));
     exit();
 }
