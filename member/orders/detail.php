@@ -50,6 +50,28 @@ try {
     die("Database Error: " . $e->getMessage());
 }
 
+// ========== CANCELLATION CODE ==========
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order'])) {
+    // Only allow cancellation for pending orders
+    if ($order['status'] == 'pending') {
+        $stmt = $pdo->prepare("UPDATE order_detail SET status = 'cancelled' WHERE id = ? AND user_id = ?");
+        if ($stmt->execute([$order_id, $user_id])) {
+            $_SESSION['success'] = "Order #$order_id has been cancelled successfully.";
+            header("Location: detail.php?id=$order_id");
+            exit();
+        } else {
+            $_SESSION['error'] = "Failed to cancel order. Please try again.";
+            header("Location: detail.php?id=$order_id");
+            exit();
+        }
+    } else {
+        $_SESSION['error'] = "Only pending orders can be cancelled.";
+        header("Location: detail.php?id=$order_id");
+        exit();
+    }
+}
+// ========== END CANCELLATION CODE ==========
+
 include '../../templates/header.php';
 ?>
 
@@ -139,12 +161,68 @@ include '../../templates/header.php';
         object-fit: cover;
         border-radius: 5px;
     }
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        padding: 12px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+        border: 1px solid #c3e6cb;
+    }
+    .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 12px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+        border: 1px solid #f5c6cb;
+    }
+    .cancel-btn {
+        background: #dc3545;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+        font-size: 14px;
+        font-weight: bold;
+        margin-top: 15px;
+        transition: background 0.3s;
+    }
+    .cancel-btn:hover {
+        background: #c82333;
+    }
+    .cancel-section {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #ddd;
+    }
+    .cancel-note {
+        font-size: 12px;
+        color: #888;
+        margin-top: 8px;
+        text-align: center;
+    }
 </style>
 
 <div class="detail-container">
     <a href="index.php" class="back-link">← Back to My Orders</a>
     
     <h2>Order Details #<?php echo $order['id']; ?></h2>
+    
+    <!-- Success/Error Messages -->
+    <?php if (isset($_SESSION['success'])): ?>
+        <div class="alert-success">
+            <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
+        </div>
+    <?php endif; ?>
+    
+    <?php if (isset($_SESSION['error'])): ?>
+        <div class="alert-error">
+            <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
+        </div>
+    <?php endif; ?>
     
     <div class="info-grid">
         <div class="info-card">
@@ -156,6 +234,18 @@ include '../../templates/header.php';
                 </span>
             </p>
             <p><strong>Total Amount:</strong> <span class="total-amount">RM <?php echo number_format($order['total_price'], 2); ?></span></p>
+            
+            <!-- Cancel Button - Only shows for pending orders -->
+            <?php if ($order['status'] == 'pending'): ?>
+                <div class="cancel-section">
+                    <form method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? This action cannot be undone.');">
+                        <button type="submit" name="cancel_order" class="cancel-btn">
+                            ❌ Cancel Order
+                        </button>
+                    </form>
+                    <p class="cancel-note">Only pending orders can be cancelled.</p>
+                </div>
+            <?php endif; ?>
         </div>
         
         <div class="info-card">
