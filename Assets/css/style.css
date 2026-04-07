@@ -184,6 +184,25 @@ body, input, button, textarea, select {
 .pw-strength-hint { font-size: 13px; margin-top: 5px; }
 .pw-match-hint    { font-size: 13px; margin-top: 5px; }
 
+/* Rotate controls */
+.rotate-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 6px 0;
+}
+.rotate-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+}
+.rotate-btn {
+    padding: 4px 12px;
+    font-size: 12px;
+}
+
 /* ================================================================
    CHANGE PASSWORD PAGE  (member/profile/password.php)
    ================================================================ */
