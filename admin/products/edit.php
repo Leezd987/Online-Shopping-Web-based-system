@@ -84,9 +84,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         
                         if (move_uploaded_file($_FILES["product_image"]["tmp_name"], $target_file)) {
                             // Update with new image
-                            $sql = "UPDATE product SET category_id=?, name=?, description=?, price=?, stock_quantity=?, image_url=? WHERE id=?";
+                            $youtube_url = $_POST['youtube_url'] ?? '';
+                            $sql = "UPDATE product SET category_id=?, name=?, description=?, 
+                            price=?, stock_quantity=?, image_url=?, youtube_url=? WHERE id=?";
                             $stmt = $pdo->prepare($sql);
-                            $stmt->execute([$category_id, $name, $description, $price, $stock, $image_filename, $id]);
+                            $stmt->execute([$category_id, $name, $description, $price, $stock, $image_filename, $youtube_url, $id]);
                             $success = "Product updated successfully with new image!";
                         } else {
                             $error = "Error uploading file.";
@@ -95,9 +97,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             } else {
                 // Update without changing image
-                $sql = "UPDATE product SET category_id=?, name=?, description=?, price=?, stock_quantity=? WHERE id=?";
+                $youtube_url = $_POST['youtube_url'] ?? '';
+                $sql = "UPDATE product SET category_id=?, name=?, description=?, price=?, stock_quantity=?, youtube_url=? WHERE id=?";
                 $stmt = $pdo->prepare($sql);
-                $stmt->execute([$category_id, $name, $description, $price, $stock, $id]);
+                $stmt->execute([$category_id, $name, $description, $price, $stock, $youtube_url, $id]);
                 $success = "Product updated successfully!";
             }
             
@@ -116,25 +119,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 include '../../templates/header.php';
 ?>
 
-<div style="max-width: 800px; margin: 0 auto;">
+<div class="form-container">
     <h2>Edit Product</h2>
     
     <?php if ($error): ?>
-        <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
-            <?php echo htmlspecialchars($error); ?>
-        </div>
+        <div class="alert alert-error"><?php echo htmlspecialchars($error); ?></div>
     <?php endif; ?>
     
-    <form method="POST" enctype="multipart/form-data" style="background: #f9f9f9; padding: 20px; border-radius: 5px;">
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Product Name:</label>
+    <form method="POST" enctype="multipart/form-data" class="form-card">
+        <div class="form-group">
+            <label>Product Name:</label>
             <input type="text" name="name" value="<?php echo htmlspecialchars($product['name']); ?>" 
-                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;" required>
+                   class="form-control" required>
         </div>
         
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Category:</label>
-            <select name="category_id" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;" required>
+        <div class="form-group">
+            <label>Category:</label>
+            <select name="category_id" class="form-control" required>
                 <option value="">Select Category</option>
                 <?php foreach ($categories as $category): ?>
                     <option value="<?php echo $category['id']; ?>" 
@@ -145,46 +146,49 @@ include '../../templates/header.php';
             </select>
         </div>
         
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Price (RM):</label>
+        <div class="form-group">
+            <label>Price (RM):</label>
             <input type="number" step="0.01" name="price" value="<?php echo $product['price']; ?>" 
-                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;" required>
+                   class="form-control" required>
         </div>
         
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Stock Quantity:</label>
+        <div class="form-group">
+            <label>Stock Quantity:</label>
             <input type="number" name="stock_quantity" value="<?php echo $product['stock_quantity']; ?>" 
-                 min="0" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;" required>
+                   min="0" class="form-control" required>
         </div>
         
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Description:</label>
-            <textarea name="description" rows="5" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;"><?php echo htmlspecialchars($product['description']); ?></textarea>
+        <div class="form-group">
+            <label>Description:</label>
+            <textarea name="description" rows="5" class="form-control"><?php echo htmlspecialchars($product['description']); ?></textarea>
         </div>
         
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Current Image:</label>
+        <div class="form-group">
+            <label>Current Image:</label>
             <?php if ($product['image_url']): ?>
                 <img src="../../assets/uploads/products/<?php echo $product['image_url']; ?>" 
-                     style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; padding: 5px;">
+                     class="current-image">
             <?php else: ?>
                 <p>No image</p>
             <?php endif; ?>
         </div>
-        
-        <div style="margin-bottom: 20px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Change Image (optional):</label>
-            <input type="file" name="product_image" accept="image/*">
-            <small style="color: #666; display: block; margin-top: 5px;">Max size: 2MB. Allowed: JPG, PNG, GIF</small>
+        <div class="form-group">
+            <label>YouTube Video URL (optional):</label>
+            <input type="url" name="youtube_url" class="form-control" 
+                value="<?php echo htmlspecialchars($product['youtube_url'] ?? ''); ?>"
+                placeholder="https://www.youtube.com/watch?v=VIDEO_ID">
+            <small class="hint">Add a product demo or review video</small>
         </div>
         
-        <div style="display: flex; gap: 10px;">
-            <button type="submit" style="background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 3px; cursor: pointer;">
-                Update Product
-            </button>
-            <a href="index.php" style="background: #6c757d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 3px;">
-                Cancel
-            </a>
+        <div class="form-group">
+            <label>Change Image (optional):</label>
+            <input type="file" name="product_image" accept="image/*" class="form-control">
+            <small class="hint">Max size: 2MB. Allowed: JPG, PNG, GIF</small>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn-submit">Update Product</button>
+            <a href="index.php" class="btn-cancel">Cancel</a>
         </div>
     </form>
 </div>

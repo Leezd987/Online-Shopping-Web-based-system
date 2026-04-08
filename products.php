@@ -1,59 +1,53 @@
 <?php
 require_once 'includes/config.php';
 require_once 'includes/auth.php';
+require_once 'includes/base.php';
 
-// Handle search
+// Get filter parameters
 $search = $_GET['search'] ?? '';
 $category_filter = $_GET['category'] ?? '';
+$min_price = $_GET['min_price'] ?? '';
+$max_price = $_GET['max_price'] ?? '';
+$sort = $_GET['sort'] ?? 'name_asc';
+$page = (int)($_GET['page'] ?? 1);
 
-// Build query with search
-$sql = "SELECT p.*, c.name as category_name 
-        FROM product p 
-        LEFT JOIN category c ON p.category_id = c.id
-        WHERE p.stock_quantity > 0"; // Only show in-stock products
-$params = [];
+// Get filtered products
+$result = getFilteredProducts($pdo, [
+    'search' => $search,
+    'category' => $category_filter,
+    'min_price' => $min_price,
+    'max_price' => $max_price,
+    'sort' => $sort,
+    'page' => $page,
+    'per_page' => 12,
+    'show_out_of_stock' => false
+]);
 
-if (!empty($search)) {
-    $sql .= " AND (p.name LIKE ? OR p.description LIKE ?)";
-    $params[] = "%$search%";
-    $params[] = "%$search%";
-}
+$products = $result['products'];
+$total_products = $result['total'];
+$total_pages = $result['total_pages'];
+$current_page = $result['current_page'];
 
-if (!empty($category_filter)) {
-    $sql .= " AND p.category_id = ?";
-    $params[] = $category_filter;
-}
-
-$sql .= " ORDER BY p.name";
-
-$stmt = $pdo->prepare($sql);
-$stmt->execute($params);
-$products = $stmt->fetchAll();
-
-// Get categories for filter dropdown (only those with products)
-$categories = $pdo->query("SELECT DISTINCT c.* FROM category c 
-                           JOIN product p ON c.id = p.category_id 
-                           WHERE p.stock_quantity > 0
-                           ORDER BY c.name")->fetchAll();
+// Get categories
+$categories = getAllCategories($pdo);
 
 include 'templates/header.php';
 ?>
 
 <h1>Our Products</h1>
 
-<!-- Search and Filter Bar -->
-<div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 30px;">
-    <form method="GET" action="" style="display: flex; gap: 10px; align-items: flex-end;">
-        <div style="flex: 2;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Search Products:</label>
-            <input type="text" name="search" placeholder="Search by name or description..." 
-                   value="<?php echo htmlspecialchars($search); ?>"
-                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;">
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form method="GET" action="" class="search-form">
+        <div class="search-field">
+            <label>Search:</label>
+            <input type="text" name="search" placeholder="Search products..." 
+                   value="<?php echo htmlspecialchars($search); ?>" class="form-control">
         </div>
         
-        <div style="flex: 1;">
-            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Category:</label>
-            <select name="category" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;">
+        <div class="category-field">
+            <label>Category:</label>
+            <select name="category" class="form-control">
                 <option value="">All Categories</option>
                 <?php foreach ($categories as $category): ?>
                     <option value="<?php echo $category['id']; ?>" 
@@ -64,73 +58,77 @@ include 'templates/header.php';
             </select>
         </div>
         
-        <div>
-            <button type="submit" style="background: #007bff; color: white; padding: 8px 20px; border: none; border-radius: 3px; cursor: pointer;">
-                Search
-            </button>
-            <?php if ($search || $category_filter): ?>
-                <a href="products.php" style="background: #6c757d; color: white; padding: 8px 20px; text-decoration: none; border-radius: 3px; display: inline-block;">
-                    Clear
-                </a>
-            <?php endif; ?>
+        <div class="price-field">
+            <label>Min Price (RM):</label>
+            <input type="number" name="min_price" placeholder="0" step="100"
+                   value="<?php echo htmlspecialchars($min_price); ?>" class="form-control">
+        </div>
+        
+        <div class="price-field">
+            <label>Max Price (RM):</label>
+            <input type="number" name="max_price" placeholder="5000" step="100"
+                   value="<?php echo htmlspecialchars($max_price); ?>" class="form-control">
+        </div>
+        
+        <div class="sort-field">
+            <label>Sort By:</label>
+            <?php echo getSortOptions($sort); ?>
+        </div>
+        
+        <div class="filter-buttons">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a href="products.php" class="btn btn-secondary">Clear</a>
         </div>
     </form>
 </div>
 
-<!-- Results Summary -->
-<div style="margin-bottom: 20px;">
-    <p>Showing <strong><?php echo count($products); ?></strong> products</p>
+<!-- Results -->
+<div class="results-header">
+    <div class="results-summary">
+        <p>Showing <strong><?php echo count($products); ?></strong> of <strong><?php echo $total_products; ?></strong> products</p>
+    </div>
 </div>
 
 <!-- Product Grid -->
 <?php if (empty($products)): ?>
-    <div style="text-align: center; padding: 50px; background: #f8f9fa; border-radius: 5px;">
+    <div class="no-products">
         <h3>No products found</h3>
-        <p>Try adjusting your search or filter criteria.</p>
-        <a href="products.php" style="color: #007bff;">View all products</a>
+        <p>Try adjusting your filters.</p>
+        <a href="products.php" class="btn btn-primary">Clear all filters</a>
     </div>
 <?php else: ?>
-    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+    <div class="product-grid">
         <?php foreach ($products as $product): ?>
-        <div style="border: 1px solid #ddd; border-radius: 5px; padding: 15px;">
+        <div class="product-card">
             <?php if ($product['image_url']): ?>
                 <img src="assets/uploads/products/<?php echo $product['image_url']; ?>" 
-                     alt="<?php echo $product['name']; ?>" 
-                     style="width: 100%; height: 200px; object-fit: cover; border-radius: 5px;">
+                     alt="<?php echo $product['name']; ?>">
             <?php endif; ?>
-            
-            <h3 style="margin: 10px 0;"><?php echo htmlspecialchars($product['name']); ?></h3>
-            
-            <p style="color: #666; font-size: 14px;">
-                Category: <?php echo htmlspecialchars($product['category_name']); ?>
-            </p>
-            
-            <p style="font-size: 20px; font-weight: bold; color: #28a745;">
-                RM <?php echo number_format($product['price'], 2); ?>
-            </p>
-            
-            <p style="color: <?php echo $product['stock_quantity'] > 10 ? '#28a745' : ($product['stock_quantity'] > 0 ? '#ffc107' : '#dc3545'); ?>">
+            <h3><?php echo htmlspecialchars($product['name']); ?></h3>
+            <p class="product-category"><?php echo htmlspecialchars($product['category_name']); ?></p>
+            <p class="product-price"><?php echo formatPrice($product['price']); ?></p>
+            <?php $stock = getStockStatus($product['stock_quantity']); ?>
+            <p class="product-stock" style="color: <?php echo $stock['color']; ?>">
                 Stock: <?php echo $product['stock_quantity']; ?> units
             </p>
-            
-            <a href="product-detail.php?id=<?php echo $product['id']; ?>" 
-               style="display: inline-block; background: #007bff; color: white; padding: 8px 15px; text-decoration: none; border-radius: 3px; margin-top: 10px;">
-                View Details
-            </a>
-            
+            <a href="product-detail.php?id=<?php echo $product['id']; ?>" class="btn-view">View Details</a>
             <?php if ($product['stock_quantity'] > 0 && isset($_SESSION['user_id'])): ?>
-                <form class="add-to-cart-form" action="member/cart/add.php" method="post" style="display: inline-block; margin-top: 10px; margin-left: 5px;">
-            <input type="hidden" name="product_id" value="<?php echo $product['id']; ?>">
-            <input type="hidden" name="quantity" value="1">
-            <button type="submit" style="background: #28a745; color: white; padding: 8px 15px; border: none; border-radius: 3px; cursor: pointer;">
-                Add to Cart
-    </button>
-</form>
-                </a>
+                <form class="add-to-cart-form" action="member/cart/add.php" method="post" style="display: inline-block;">
+                    <input type="hidden" name="product_id" value="<?php echo $product['id']; ?>">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn-cart">Add to Cart</button>
+                </form>
             <?php endif; ?>
         </div>
         <?php endforeach; ?>
     </div>
+    
+    <?php 
+    // Build pagination params
+    $pagination_params = $_GET;
+    unset($pagination_params['page']);
+    echo getPagination($current_page, $total_pages, $pagination_params);
+    ?>
 <?php endif; ?>
 
 <?php include 'templates/footer.php'; ?>
