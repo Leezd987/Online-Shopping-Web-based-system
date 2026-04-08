@@ -17,7 +17,25 @@ $phone = '';
 $address = '';
 $city = '';
 $postal_code = '';
+$country = '';
 $selected_role = 'user';
+
+// Country and City data
+$countries = [
+    'Malaysia' => ['Kuala Lumpur', 'Penang', 'Johor Bahru', 'Selangor', 'Sabah', 'Sarawak', 'Ipoh', 'Malacca'],
+    'Singapore' => ['Singapore City', 'Jurong', 'Woodlands', 'Tampines', 'Bedok'],
+    'Indonesia' => ['Jakarta', 'Surabaya', 'Bandung', 'Medan', 'Bali'],
+    'Thailand' => ['Bangkok', 'Chiang Mai', 'Phuket', 'Pattaya', 'Krabi'],
+    'Vietnam' => ['Ho Chi Minh City', 'Hanoi', 'Da Nang', 'Nha Trang'],
+    'Philippines' => ['Manila', 'Cebu', 'Davao', 'Quezon City'],
+    'United States' => ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Miami'],
+    'United Kingdom' => ['London', 'Manchester', 'Birmingham', 'Liverpool'],
+    'Australia' => ['Sydney', 'Melbourne', 'Brisbane', 'Perth'],
+    'Japan' => ['Tokyo', 'Osaka', 'Kyoto', 'Yokohama'],
+    'South Korea' => ['Seoul', 'Busan', 'Incheon', 'Daegu'],
+    'China' => ['Beijing', 'Shanghai', 'Guangzhou', 'Shenzhen'],
+    'India' => ['Mumbai', 'Delhi', 'Bangalore', 'Chennai']
+];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
@@ -27,35 +45,69 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $address = trim($_POST['address'] ?? '');
     $city = trim($_POST['city'] ?? '');
     $postal_code = trim($_POST['postal_code'] ?? '');
+    $country = trim($_POST['country'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
     $selected_role = $_POST['role'] ?? 'user';
     
     $errors = [];
     
-    // Validation
+    // Username validation
     if (strlen($username) < 3) {
         $errors[] = 'Username must be at least 3 characters';
+    } elseif (!preg_match('/^[a-zA-Z]+$/', $username)) {
+        $errors[] = 'Username must contain only English letters (a-z, A-Z)';
     }
     
+    // Full name validation
     if (empty($full_name)) {
         $errors[] = 'Full name is required';
+    } elseif (!preg_match('/^[a-zA-Z\s]+$/', $full_name)) {
+        $errors[] = 'Full name must contain only English letters and spaces';
     }
     
+    // Email validation
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Invalid email address';
     }
     
-    if (strlen($password) < 6) {
-        $errors[] = 'Password must be at least 6 characters';
+    // Strong password validation
+    $password_pattern = '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/';
+    if (strlen($password) < 8) {
+        $errors[] = 'Password must be at least 8 characters';
+    } elseif (!preg_match($password_pattern, $password)) {
+        $errors[] = 'Password must contain: uppercase, lowercase, number, and special character (@$!%*?&)';
     }
     
     if ($password !== $confirm_password) {
         $errors[] = 'Passwords do not match';
     }
     
+    // Phone validation
     if (!empty($phone) && !preg_match('/^\d{3}-\d{7,8}$/', $phone)) {
-        $errors[] = 'Phone number must be in the format 01X-XXXXXXX or 01X-XXXXXXXX';
+        $errors[] = 'Phone number must be in format: 01X-XXXXXXX';
+    }
+    
+    // Postal code validation
+    if (!empty($postal_code) && !preg_match('/^\d{5}$/', $postal_code)) {
+        $errors[] = 'Postal code must be exactly 5 digits';
+    }
+    
+    // Country validation
+    if (empty($country)) {
+        $errors[] = 'Please select a country';
+    }
+    
+    // City validation
+    if (empty($city)) {
+        $errors[] = 'Please select a city';
+    }
+    
+    // Address validation
+    if (empty($address)) {
+        $errors[] = 'Address is required';
+    } elseif (strlen($address) < 10) {
+        $errors[] = 'Please enter a complete address (at least 10 characters)';
     }
     
     // Check username exists
@@ -79,27 +131,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Handle profile photo upload
     $photo_filename = 'default.jpg';
     if (empty($errors) && isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {
-        if (!defined('UPLOAD_PATH_PROFILES')) {
-            define('UPLOAD_PATH_PROFILES', $_SERVER['DOCUMENT_ROOT'] . '/assets/uploads/profiles/');
+        $upload_dir = 'uploads/profiles/';
+        
+        if (!file_exists($upload_dir)) {
+            mkdir($upload_dir, 0777, true);
         }
-
-        if (!file_exists(UPLOAD_PATH_PROFILES)) {
-            mkdir(UPLOAD_PATH_PROFILES, 0777, true);
-        }
-
-        $file_ext     = strtolower(pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION));
+        
+        $file_ext = strtolower(pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION));
         $allowed_types = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-
+        
         if (in_array($file_ext, $allowed_types)) {
             $photo_filename = 'user_' . uniqid() . '.' . $file_ext;
-            $upload_path    = UPLOAD_PATH_PROFILES . $photo_filename;
-
+            $upload_path = $upload_dir . $photo_filename;
+            
             if (!move_uploaded_file($_FILES['photo']['tmp_name'], $upload_path)) {
                 $errors[] = 'Failed to upload photo';
                 $photo_filename = 'default.jpg';
             }
         } else {
-            $errors[] = 'Only JPG, PNG, GIF, WEBP files are allowed';
+            $errors[] = 'Only JPG, JPEG, PNG, GIF, WEBP files are allowed';
         }
     }
     
@@ -107,11 +157,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
         
-        $stmt = $pdo->prepare("INSERT INTO user (username, full_name, email, password_hash, photo_url, phone, address, city, postal_code, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())");
+        $stmt = $pdo->prepare("INSERT INTO user (username, full_name, email, password_hash, photo_url, phone, address, city, postal_code, country, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())");
         
-        if ($stmt->execute([$username, $full_name, $email, $hashed_password, $photo_filename, $phone, $address, $city, $postal_code, $selected_role])) {
-            $success = "Registration successful! You can now <a href='login.php'>login</a>.";
-            $username = $full_name = $email = $phone = $address = $city = $postal_code = '';
+        if ($stmt->execute([$username, $full_name, $email, $hashed_password, $photo_filename, $phone, $address, $city, $postal_code, $country, $selected_role])) {
+            $user_id = $pdo->lastInsertId();
+            $token = bin2hex(random_bytes(32));
+            $expires_at = date('Y-m-d H:i:s', strtotime('+24 hours'));
+            
+            $verifyStmt = $pdo->prepare("INSERT INTO email_verifications (user_id, token, expires_at) VALUES (?, ?, ?)");
+            $verifyStmt->execute([$user_id, $token, $expires_at]);
+            
+            $verify_link = "http://" . $_SERVER['HTTP_HOST'] . "/ONLINE-SHOP/verify.php?token=" . $token;
+            
+            $success = "Registration successful! <br><br>
+                        Please verify your email by clicking the link below:<br>
+                        <a href='$verify_link' target='_blank'>$verify_link</a><br><br>
+                        <strong>Note:</strong> You cannot login until you verify your email. The link expires in 24 hours.";
+            
+            $username = $full_name = $email = $phone = $address = $city = $postal_code = $country = '';
             $_POST = array();
         } else {
             $errors[] = "Registration failed. Please try again.";
@@ -127,231 +190,384 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php include 'templates/header.php'; ?>
 
 <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 .register-container {
-    max-width: 650px;
-    margin: 50px auto;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
 }
+
 .register-card {
-    background: white;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.register-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
     padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-}
-.register-card h2 {
     text-align: center;
-    margin-bottom: 25px;
-    color: #333;
 }
+
+.register-header h2 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.register-header p {
+    margin: 10px 0 0;
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.register-body {
+    padding: 40px;
+}
+
 .form-row {
     display: flex;
     gap: 20px;
     margin-bottom: 20px;
 }
+
 .form-row .form-group {
     flex: 1;
     margin-bottom: 0;
 }
+
 .form-group {
     margin-bottom: 20px;
 }
+
 .form-group label {
     display: block;
     margin-bottom: 8px;
     font-weight: 600;
-    color: #555;
+    color: #333;
+    font-size: 14px;
 }
-.form-group input, .form-group select, .form-group textarea {
+
+.form-group label .required {
+    color: #e74c3c;
+    margin-left: 3px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
     width: 100%;
-    padding: 10px 12px;
+    padding: 12px 15px;
     border: 1px solid #ddd;
-    border-radius: 6px;
-    font-size: 15px;
-    transition: border-color 0.3s;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    font-family: inherit;
 }
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
     outline: none;
-    border-color: #007bff;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
+
 .form-group small {
     display: block;
     margin-top: 5px;
-    color: #666;
+    color: #888;
     font-size: 12px;
 }
+
+.form-group small.hint {
+    color: #17a2b8;
+}
+
 .role-options {
     display: flex;
-    gap: 20px;
+    gap: 30px;
     align-items: center;
+    padding: 10px 0;
 }
+
 .role-options label {
     display: flex;
     align-items: center;
     gap: 8px;
     font-weight: normal;
     cursor: pointer;
+    margin-bottom: 0;
 }
+
 .role-options input {
     width: auto;
+    margin: 0;
 }
+
+.photo-preview {
+    margin-top: 15px;
+    max-width: 120px;
+    border-radius: 50%;
+    display: none;
+    border: 3px solid #667eea;
+    padding: 3px;
+}
+
 .btn-register {
-    background: #007bff;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
-    padding: 12px 20px;
+    padding: 14px 30px;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     width: 100%;
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.3s;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+
 .btn-register:hover {
-    background: #0056b3;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
 }
+
 .alert {
-    padding: 12px;
-    border-radius: 6px;
-    margin-bottom: 20px;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 25px;
 }
+
 .alert-error {
     background-color: #f8d7da;
     color: #721c24;
     border: 1px solid #f5c6cb;
 }
+
 .alert-success {
     background-color: #d4edda;
     color: #155724;
     border: 1px solid #c3e6cb;
 }
+
 .login-link {
     text-align: center;
-    margin-top: 20px;
-    padding-top: 15px;
+    margin-top: 25px;
+    padding-top: 20px;
     border-top: 1px solid #eee;
 }
+
 .login-link a {
-    color: #007bff;
+    color: #667eea;
     text-decoration: none;
+    font-weight: 600;
 }
+
 .login-link a:hover {
     text-decoration: underline;
 }
-.photo-preview {
-    margin-top: 10px;
-    max-width: 100px;
-    border-radius: 50%;
-    display: none;
+
+hr {
+    margin: 25px 0;
+    border: none;
+    border-top: 1px solid #eee;
+}
+
+@media (max-width: 768px) {
+    .register-body {
+        padding: 25px;
+    }
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
 }
 </style>
 
 <div class="register-container">
     <div class="register-card">
-        <h2>Create Account</h2>
+        <div class="register-header">
+            <h2>Create New Account</h2>
+            <p>Join us and start shopping today!</p>
+        </div>
         
-        <?php if ($error): ?>
-            <div class="alert alert-error"><?php echo $error; ?></div>
-        <?php endif; ?>
-        
-        <?php if ($success): ?>
-            <div class="alert alert-success"><?php echo $success; ?></div>
-        <?php endif; ?>
-        
-        <?php if (!$success): ?>
-        <form method="POST" action="" enctype="multipart/form-data">
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Username *</label>
-                    <input type="text" name="username" value="<?php echo htmlspecialchars($username); ?>" required>
-                    <small>Minimum 3 characters</small>
+        <div class="register-body">
+            <?php if ($error): ?>
+                <div class="alert alert-error"><?php echo $error; ?></div>
+            <?php endif; ?>
+            
+            <?php if ($success): ?>
+                <div class="alert alert-success"><?php echo $success; ?></div>
+            <?php endif; ?>
+            
+            <?php if (!$success): ?>
+            <form method="POST" action="" enctype="multipart/form-data">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Username <span class="required">*</span></label>
+                        <input type="text" name="username" value="<?php echo htmlspecialchars($username); ?>" placeholder="e.g., john123" required>
+                        <small>Only letters (a-z, A-Z), minimum 3 characters</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Full Name <span class="required">*</span></label>
+                        <input type="text" name="full_name" value="<?php echo htmlspecialchars($full_name); ?>" placeholder="e.g., John Doe" required>
+                        <small>Only letters and spaces</small>
+                    </div>
                 </div>
                 
                 <div class="form-group">
-                    <label>Full Name *</label>
-                    <input type="text" name="full_name" value="<?php echo htmlspecialchars($full_name); ?>" required>
+                    <label>Email Address <span class="required">*</span></label>
+                    <input type="email" name="email" value="<?php echo htmlspecialchars($email); ?>" placeholder="e.g., john@example.com" required>
                 </div>
-            </div>
-            
-            <div class="form-group">
-                <label>Email *</label>
-                <input type="email" name="email" value="<?php echo htmlspecialchars($email); ?>" required>
-            </div>
-            
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Password *</label>
-                    <input type="password" name="password" required minlength="6">
-                    <small>Minimum 6 characters</small>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Password <span class="required">*</span></label>
+                        <input type="password" name="password" id="password" placeholder="Enter password" required>
+                        <small class="hint">Minimum 8 chars: uppercase, lowercase, number, special (@$!%*?&)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Confirm Password <span class="required">*</span></label>
+                        <input type="password" name="confirm_password" placeholder="Confirm password" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" name="phone" value="<?php echo htmlspecialchars($phone); ?>" placeholder="012-3456789">
+                        <small>Format: 01X-XXXXXXX</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Postal Code</label>
+                        <input type="text" name="postal_code" value="<?php echo htmlspecialchars($postal_code); ?>" placeholder="12345" maxlength="5">
+                        <small>Exactly 5 digits</small>
+                    </div>
                 </div>
                 
                 <div class="form-group">
-                    <label>Confirm Password *</label>
-                    <input type="password" name="confirm_password" required>
+                    <label>Address <span class="required">*</span></label>
+                    <textarea name="address" rows="3" placeholder="e.g., 123, Jalan SS2/24, 47300 Petaling Jaya"><?php echo htmlspecialchars($address); ?></textarea>
+                    <small>Please enter your complete address</small>
                 </div>
-            </div>
-            
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Phone</label>
-                    <input type="text" name="phone" value="<?php echo htmlspecialchars($phone); ?>" pattern="\d{3}-\d{7,8}">
-                    <small>Format: 01X-XXXXXXX or 01X-XXXXXXXX</small>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Country <span class="required">*</span></label>
+                        <select name="country" id="country" required>
+                            <option value="">-- Select Country --</option>
+                            <?php foreach ($countries as $country_name => $cities): ?>
+                                <option value="<?php echo $country_name; ?>" <?php echo $country == $country_name ? 'selected' : ''; ?>>
+                                    <?php echo $country_name; ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>City <span class="required">*</span></label>
+                        <select name="city" id="city" required>
+                            <option value="">-- Select City --</option>
+                            <?php if ($country && isset($countries[$country])): ?>
+                                <?php foreach ($countries[$country] as $city_name): ?>
+                                    <option value="<?php echo $city_name; ?>" <?php echo $city == $city_name ? 'selected' : ''; ?>>
+                                        <?php echo $city_name; ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </select>
+                    </div>
                 </div>
                 
                 <div class="form-group">
-                    <label>Postal Code</label>
-                    <input type="text" name="postal_code" value="<?php echo htmlspecialchars($postal_code); ?>">
+                    <label>Profile Photo</label>
+                    <input type="file" name="photo" accept="image/*" id="photo-input">
+                    <small>Optional: JPG, PNG, GIF, WEBP (No size limit)</small>
+                    <img id="photo-preview" class="photo-preview" alt="Preview">
                 </div>
-            </div>
-            
-            <div class="form-group">
-                <label>Address</label>
-                <textarea name="address" rows="2"><?php echo htmlspecialchars($address); ?></textarea>
-            </div>
-            
-            <div class="form-group">
-                <label>City</label>
-                <input type="text" name="city" value="<?php echo htmlspecialchars($city); ?>">
-            </div>
-            
-            <div class="form-group">
-                <label>Profile Photo</label>
-                <input type="file" name="photo" accept="image/*" id="photo-input">
-                <small>Optional. JPG, PNG, GIF only</small>
-                <img id="photo-preview" class="photo-preview" alt="Preview">
-            </div>
-            
-            <div class="form-group">
-                <label>Register As *</label>
-                <div class="role-options">
-                    <label>
-                        <input type="radio" name="role" value="member" <?php echo $selected_role == 'member' ? 'checked' : ''; ?>>
-                        👤 User (Normal Member)
-                    </label>
-                    <label>
-                        <input type="radio" name="role" value="admin" <?php echo $selected_role == 'admin' ? 'checked' : ''; ?>>
-                        👑 Admin (Administrator)
-                    </label>
+                
+                <div class="form-group">
+                    <label>Account Type <span class="required">*</span></label>
+                    <div class="role-options">
+                        <label>
+                            <input type="radio" name="role" value="user" <?php echo $selected_role == 'user' ? 'checked' : ''; ?>>
+                            👤 User (Normal Member)
+                        </label>
+                        <label>
+                            <input type="radio" name="role" value="admin" <?php echo $selected_role == 'admin' ? 'checked' : ''; ?>>
+                            👑 Admin (Administrator)
+                        </label>
+                    </div>
                 </div>
-                <small>Select your account type</small>
-            </div>
-            
-            <button type="submit" class="btn-register">Register</button>
-            
-            <div class="login-link">
-                Already have an account? <a href="login.php">Login here</a>
-            </div>
-        </form>
-        <?php endif; ?>
+                
+                <button type="submit" class="btn-register">Create Account</button>
+                
+                <div class="login-link">
+                    Already have an account? <a href="login.php">Login here</a>
+                </div>
+            </form>
+            <?php endif; ?>
+        </div>
     </div>
 </div>
 
 <script>
+// Dynamic city dropdown
+document.getElementById('country').addEventListener('change', function() {
+    const country = this.value;
+    const citySelect = document.getElementById('city');
+    
+    citySelect.innerHTML = '<option value="">-- Select City --</option>';
+    
+    if (country) {
+        fetch('get_cities.php?country=' + encodeURIComponent(country))
+            .then(response => response.json())
+            .then(data => {
+                if (data.cities) {
+                    data.cities.forEach(city => {
+                        const option = document.createElement('option');
+                        option.value = city;
+                        option.textContent = city;
+                        citySelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+});
+
 // Phone auto-format
 document.querySelector('input[name="phone"]').addEventListener('input', function(e) {
-    let value = e.target.value.replace(/\D/g, ''); // strip non-digits
+    let value = e.target.value.replace(/\D/g, '');
     if (value.length > 3) {
-        value = value.slice(0, 3) + '-' + value.slice(3, 11); // max 3+8 digits
+        value = value.slice(0, 3) + '-' + value.slice(3, 11);
     }
     e.target.value = value;
+});
+
+// Postal code - only numbers
+document.querySelector('input[name="postal_code"]').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 5);
+});
+
+// Username - only letters
+document.querySelector('input[name="username"]').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^a-zA-Z]/g, '');
+});
+
+// Full name - only letters and spaces
+document.querySelector('input[name="full_name"]').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^a-zA-Z\s]/g, '');
 });
 
 // Photo preview
@@ -364,8 +580,8 @@ document.getElementById('photo-input').addEventListener('change', function(e) {
         reader.onload = function(e) {
             preview.src = e.target.result;
             preview.style.display = 'block';
-            preview.style.width = '100px';
-            preview.style.height = '100px';
+            preview.style.width = '120px';
+            preview.style.height = '120px';
             preview.style.objectFit = 'cover';
             preview.style.borderRadius = '50%';
         }
