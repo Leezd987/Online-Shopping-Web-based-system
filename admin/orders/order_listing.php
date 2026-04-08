@@ -40,125 +40,88 @@ try {
 } catch (PDOException $e) {
     die("Database Error: " . $e->getMessage());
 }
+
+include '../../templates/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Orders - Admin</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
-        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h1 { margin-bottom: 20px; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
-        
-        .no-orders {
-            text-align: center;
-            padding: 80px 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-        .no-orders-icon { font-size: 80px; margin-bottom: 20px; opacity: 0.5; }
-        .no-orders h3 { color: #666; font-size: 24px; margin-bottom: 10px; }
-        .no-orders p { color: #999; font-size: 16px; }
-        
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
-        th { background: #f8f9fa; font-weight: bold; }
-        
-        /* Status Badge - READ ONLY (no dropdown) */
-        .status-badge {
-            display: inline-block;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            text-align: center;
-            min-width: 85px;
-        }
-        .status-pending { background: #ffc107; color: #000; }
-        .status-confirmed { background: #17a2b8; color: #fff; }
-        .status-paid { background: #6f42c1; color: #fff; }
-        .status-shipped { background: #007bff; color: #fff; }
-        .status-delivered { background: #28a745; color: #fff; }
-        .status-cancelled { background: #dc3545; color: #fff; }
-        
-        .btn-view {
-            background: #28a745;
-            color: white;
-            padding: 6px 15px;
-            text-decoration: none;
-            border-radius: 4px;
-            font-size: 12px;
-            display: inline-block;
-        }
-        .btn-view:hover { background: #218838; }
-        
-        .total-amount { font-weight: bold; color: #28a745; }
-        .customer-info small { color: #888; font-size: 11px; }
-        .order-id { font-weight: bold; color: #667eea; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>📦 Order Management</h1>
-        
-        <?php if (empty($orders)): ?>
-            <div class="no-orders">
-                <div class="no-orders-icon">📭</div>
-                <h3>No Orders Yet</h3>
-                <p>There are no orders in the system at the moment.</p>
-                <p>When customers place orders, they will appear here.</p>
-            </div>
-        <?php else: ?>
-            <table style="width: 100%; border-collapse: collapse;">
-                <thead>
-                    <tr style="background: #f2f2f2;">
-                        <th style="padding: 12px; border-bottom: 1px solid #ddd;">Order #</th>
-                        <th style="padding: 12px; border-bottom: 1px solid #ddd;">Customer</th>
-                        <th style="padding: 12px; border-bottom: 1px solid #ddd;">Date</th>
-                        <th style="padding: 12px; border-bottom: 1px solid #ddd;">Items</th>
-                        <th style="padding: 12px; border-bottom: 1px solid #ddd;">Total</th>
-                        <th style="padding: 12px; border-bottom: 1px solid #ddd;">Status</th>
-                        <th style="padding: 12px; border-bottom: 1px solid #ddd;">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($orders as $order): ?>
-                    <tr>
-                        <td class="order-id" style="padding: 12px; border-bottom: 1px solid #ddd;">
-                            #<?php echo $order['id']; ?>
-                        </td>
-                        <td class="customer-info" style="padding: 12px; border-bottom: 1px solid #ddd;">
-                            <?php echo htmlspecialchars($order['customer_name'] ?? $order['username'] ?? 'Guest'); ?>
-                            <br><small style="color:#888;"><?php echo htmlspecialchars($order['customer_email'] ?? ''); ?></small>
-                        </td>
-                        <td style="padding: 12px; border-bottom: 1px solid #ddd;">
-                            <?php echo date('d M Y', strtotime($order['created_at'])); ?>
-                        </td>
-                        <td style="padding: 12px; border-bottom: 1px solid #ddd;">
-                            <?php echo $order['item_count']; ?> item(s)
-                        </td>
-                        <td class="total-amount" style="padding: 12px; border-bottom: 1px solid #ddd;">
-                            RM <?php echo number_format($order['total_price'], 2); ?>
-                        </td>
-                        <td style="padding: 12px; border-bottom: 1px solid #ddd;">
-                            <!-- READ ONLY STATUS - NO DROPDOWN -->
-                            <span class="status-badge status-<?php echo $order['status']; ?>">
-                                <?php echo ucfirst($order['status']); ?>
-                            </span>
-                        </td>
-                        <td style="padding: 12px; border-bottom: 1px solid #ddd;">
-                            <a href="order_detail.php?id=<?php echo $order['id']; ?>" class="btn-view">View Details</a>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        <?php endif; ?>
-    </div>
-</body>
-</html>
+<div class="container" style="max-width: 1200px; margin: 20px auto; background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <h1 style="margin-bottom: 20px; border-bottom: 2px solid #007bff; padding-bottom: 10px;">📦 Order Management</h1>
+    
+    <?php if (isset($_SESSION['success'])): ?>
+        <div style="background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+            <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
+        </div>
+    <?php endif; ?>
+    
+    <?php if (isset($_SESSION['error'])): ?>
+        <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+            <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
+        </div>
+    <?php endif; ?>
+    
+    <?php if (empty($orders)): ?>
+        <div class="no-orders" style="text-align: center; padding: 80px 20px; background: #f8f9fa; border-radius: 8px; margin: 20px 0;">
+            <div class="no-orders-icon" style="font-size: 80px; margin-bottom: 20px; opacity: 0.5;">📭</div>
+            <h3 style="color: #666; font-size: 24px; margin-bottom: 10px;">No Orders Yet</h3>
+            <p style="color: #999; font-size: 16px;">There are no orders in the system at the moment.</p>
+            <p style="color: #999; font-size: 16px;">When customers place orders, they will appear here.</p>
+        </div>
+    <?php else: ?>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr style="background: #f2f2f2;">
+                    <th style="padding: 12px; border-bottom: 1px solid #ddd; text-align: left;">Order #</th>
+                    <th style="padding: 12px; border-bottom: 1px solid #ddd; text-align: left;">Customer</th>
+                    <th style="padding: 12px; border-bottom: 1px solid #ddd; text-align: left;">Date</th>
+                    <th style="padding: 12px; border-bottom: 1px solid #ddd; text-align: left;">Items</th>
+                    <th style="padding: 12px; border-bottom: 1px solid #ddd; text-align: left;">Total</th>
+                    <th style="padding: 12px; border-bottom: 1px solid #ddd; text-align: left;">Status</th>
+                    <th style="padding: 12px; border-bottom: 1px solid #ddd; text-align: left;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($orders as $order): ?>
+                <tr>
+                    <td class="order-id" style="padding: 12px; border-bottom: 1px solid #ddd; font-weight: bold; color: #667eea;">
+                        #<?php echo $order['id']; ?>
+                    </td>
+                    <td class="customer-info" style="padding: 12px; border-bottom: 1px solid #ddd;">
+                        <?php echo htmlspecialchars($order['customer_name'] ?? $order['username'] ?? 'Guest'); ?>
+                        <br><small style="color:#888; font-size: 11px;"><?php echo htmlspecialchars($order['customer_email'] ?? ''); ?></small>
+                    </td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ddd;">
+                        <?php echo date('d M Y', strtotime($order['created_at'])); ?>
+                    </td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ddd;">
+                        <?php echo $order['item_count']; ?> item(s)
+                    </td>
+                    <td class="total-amount" style="padding: 12px; border-bottom: 1px solid #ddd; font-weight: bold; color: #28a745;">
+                        RM <?php echo number_format($order['total_price'], 2); ?>
+                    </td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ddd;">
+                        <span class="status-badge status-<?php echo $order['status']; ?>" style="display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; text-align: center; min-width: 85px; 
+                            <?php 
+                            switch($order['status']) {
+                                case 'pending': echo 'background: #ffc107; color: #000;'; break;
+                                case 'confirmed': echo 'background: #17a2b8; color: #fff;'; break;
+                                case 'paid': echo 'background: #6f42c1; color: #fff;'; break;
+                                case 'shipped': echo 'background: #007bff; color: #fff;'; break;
+                                case 'delivered': echo 'background: #28a745; color: #fff;'; break;
+                                case 'cancelled': echo 'background: #dc3545; color: #fff;'; break;
+                                default: echo 'background: #6c757d; color: #fff;';
+                            }
+                            ?>">
+                            <?php echo ucfirst($order['status']); ?>
+                        </span>
+                    </td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ddd;">
+                        <a href="order_detail.php?id=<?php echo $order['id']; ?>" class="btn-view" style="background: #28a745; color: white; padding: 6px 15px; text-decoration: none; border-radius: 4px; font-size: 12px; display: inline-block;">View Details</a>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+</div>
+
+<?php include '../../templates/footer.php'; ?>
