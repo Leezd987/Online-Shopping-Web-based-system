@@ -320,3 +320,169 @@ $(function () {
     });
  
 });
+    /* ================================================================
+       8. PAYMENT PAGE  (member/cart/payment.php)
+       ================================================================ */
+    if (document.getElementById('pay-form')) {
+
+        var payCardInput = document.getElementById('card_number');
+        var payCardName  = document.getElementById('card_name');
+        var payCardExp   = document.getElementById('card_exp');
+        var payCardCvc   = document.getElementById('card_cvc');
+        var payBtn       = document.getElementById('pay-btn');
+
+        /* ── Network detection: Visa & Mastercard only ── */
+        function detectNetwork(num) {
+            var n = num.replace(/\s/g, '');
+            if (/^4/.test(n))      return { icon: '💳', label: 'VISA' };
+            if (/^5[1-5]/.test(n)) return { icon: '🟠', label: 'MC' };
+            return { icon: '💳', label: '' };
+        }
+
+        /* ── Live card-visual updates ── */
+        payCardInput.addEventListener('input', function () {
+            var val = this.value.replace(/\D/g, '').substring(0, 16);
+            this.value = val.match(/.{1,4}/g)?.join(' ') || val;
+
+            var display = val.padEnd(16, '•').match(/.{1,4}/g).join(' ');
+            document.getElementById('cv-number').textContent = display;
+
+            var net = detectNetwork(val);
+            document.getElementById('cv-network').textContent = net.icon;
+
+            clearPayError('number');
+        });
+
+        payCardName.addEventListener('input', function () {
+            document.getElementById('cv-name').textContent = this.value.toUpperCase() || 'YOUR NAME';
+            clearPayError('name');
+        });
+
+        payCardExp.addEventListener('input', function () {
+            var val = this.value.replace(/\D/g, '').substring(0, 4);
+            if (val.length >= 3) val = val.substring(0, 2) + ' / ' + val.substring(2);
+            this.value = val;
+            document.getElementById('cv-exp').textContent = val || 'MM/YY';
+            clearPayError('exp');
+        });
+
+        payCardCvc.addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '').substring(0, 4);
+            clearPayError('cvc');
+        });
+
+        /* ── Test-pill quick-fill ── */
+        document.querySelectorAll('.test-pill').forEach(function (pill) {
+            pill.addEventListener('click', function () {
+                var num = this.dataset.number;
+                var formatted = num.match(/.{1,4}/g).join(' ');
+                payCardInput.value = formatted;
+                payCardInput.dispatchEvent(new Event('input'));
+                if (this.dataset.exp) {
+                    var e = this.dataset.exp.replace(/[^0-9]/g, '');
+                    payCardExp.value = e.substring(0, 2) + ' / ' + e.substring(2);
+                    payCardExp.dispatchEvent(new Event('input'));
+                }
+                if (this.dataset.cvc) {
+                    payCardCvc.value = this.dataset.cvc;
+                }
+                if (!payCardName.value) {
+                    payCardName.value = 'Test User';
+                    document.getElementById('cv-name').textContent = 'TEST USER';
+                }
+            });
+        });
+
+        /* ── Validation helpers ── */
+        function showPayError(field, msg) {
+            var inp = document.getElementById('card_' + field);
+            var err = document.getElementById('err-' + field);
+            if (msg) err.textContent = msg;
+            inp.classList.add('is-error');
+            err.style.display = 'block';
+        }
+        function clearPayError(field) {
+            var inp = document.getElementById('card_' + field);
+            var err = document.getElementById('err-' + field);
+            inp.classList.remove('is-error');
+            err.style.display = 'none';
+        }
+
+        function validatePayForm() {
+            var ok  = true;
+            var num = payCardInput.value.replace(/\s/g, '');
+            if (num.length !== 16)           { showPayError('number'); ok = false; }
+            if (!payCardName.value.trim())   { showPayError('name');   ok = false; }
+            var exp = payCardExp.value.replace(/\s/g, '').replace('/', '');
+            if (exp.length !== 4)            { showPayError('exp');    ok = false; }
+            if (payCardCvc.value.trim().length < 3) { showPayError('cvc'); ok = false; }
+            return ok;
+        }
+
+        /* ── Reset form after decline ── */
+        function resetPayForm() {
+            document.getElementById('result-decline').style.display = 'none';
+            document.getElementById('pay-form-section').style.display = 'block';
+            payBtn.disabled = false;
+            document.getElementById('pay-btn-text').textContent =
+                'Pay RM ' + (payBtn.dataset.total || '');
+        }
+
+        document.getElementById('try-again-btn').addEventListener('click', resetPayForm);
+
+        /* ── Form submit → AJAX ── */
+        document.getElementById('pay-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!validatePayForm()) return;
+
+            var spinner = document.getElementById('pay-spinner');
+            var btnText = document.getElementById('pay-btn-text');
+            var total   = payBtn.dataset.total || '';
+
+            payBtn.disabled         = true;
+            spinner.style.display   = 'block';
+            btnText.textContent     = 'Processing…';
+
+            var payload = {
+                card_number: payCardInput.value.replace(/\s/g, ''),
+                card_name:   payCardName.value.trim(),
+                card_exp:    payCardExp.value,
+                card_cvc:    payCardCvc.value.trim()
+            };
+
+            fetch('process_payment.php', {
+                method:  'POST',
+                headers: {
+                    'Content-Type':     'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                spinner.style.display = 'none';
+                document.getElementById('pay-form-section').style.display = 'none';
+
+                if (res.success) {
+                    document.getElementById('result-success').style.display = 'block';
+                    setTimeout(function () {
+                        document.getElementById('redirect-bar').style.width = '100%';
+                    }, 50);
+                    setTimeout(function () {
+                        window.location.href = res.redirect || '../orders/index.php';
+                    }, 3200);
+                } else {
+                    document.getElementById('result-decline').style.display = 'block';
+                    document.getElementById('decline-title').textContent = res.error_title || 'Card Declined';
+                    document.getElementById('decline-msg').textContent   = res.message    || 'Your card was declined.';
+                }
+            })
+            .catch(function () {
+                payBtn.disabled       = false;
+                spinner.style.display = 'none';
+                btnText.textContent   = 'Pay RM ' + total;
+                alert('Network error. Please try again.');
+            });
+        });
+
+    } // end payment page guard

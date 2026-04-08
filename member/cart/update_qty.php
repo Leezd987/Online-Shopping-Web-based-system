@@ -1,5 +1,4 @@
 <?php
-// member/cart/update_qty.php  — AJAX endpoint (POST only)
 require_once '../../includes/config.php';
 require_once '../../includes/auth.php';
 require_once '../../includes/cart_helper.php';

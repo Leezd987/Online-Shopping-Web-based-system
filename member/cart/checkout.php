@@ -1,8 +1,5 @@
 <?php
-// member/cart/checkout.php
-// Database tables (as per online-shop.sql):
-//   order_detail  — order header  (id, user_id, total_price, status, ship_name, ship_phone, ship_address, notes, created_at)
-//   orders        — order lines   (id, order_id→order_detail.id, product_id, quantity, unit_price)
+// member/cart/checkout.php  (updated — redirects to payment.php after validation)
 require_once '../../includes/config.php';
 require_once '../../includes/auth.php';
 require_once '../../includes/cart_helper.php';
@@ -26,9 +23,7 @@ $tax      = round($subtotal * 0.06, 2);
 $total    = $subtotal + $tax;
 
 // Pre-fill shipping from user profile
-$stmt = $pdo->prepare(
-    "SELECT full_name, phone, address FROM user WHERE id = ?"
-);
+$stmt = $pdo->prepare("SELECT full_name, phone, address FROM user WHERE id = ?");
 $stmt->execute([$userId]);
 $profile = $stmt->fetch();
 
@@ -64,75 +59,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Re-check stock (race-condition guard)
+    // Re-check stock
     if (empty($errors)) {
         foreach ($cartItems as $item) {
-            $stmt = $pdo->prepare(
-                "SELECT stock_quantity FROM product WHERE id = ?"
-            );
+            $stmt = $pdo->prepare("SELECT stock_quantity FROM product WHERE id = ?");
             $stmt->execute([$item['product_id']]);
             $avail = (int) $stmt->fetchColumn();
             if ($avail < $item['quantity']) {
-                $errors[] = "\"{$item['name']}\" no longer has enough stock. "
-                          . "Please update your cart.";
+                $errors[] = "\"{$item['name']}\" no longer has enough stock. Please update your cart.";
             }
         }
     }
 
     if (empty($errors)) {
-        $pdo->beginTransaction();
-        try {
-            // 1. Insert order header into `order_detail`
-            $stmt = $pdo->prepare(
-                "INSERT INTO order_detail
-                    (user_id, total_price, status, ship_name, ship_phone, ship_address, notes)
-                 VALUES (?, ?, 'pending', ?, ?, ?, ?)"
-            );
-            $stmt->execute([
-                $userId,
-                $total,
-                $shipName,
-                $shipPhone ?: null,
-                $shipAddress,
-                $notes ?: null,
-            ]);
-            $orderDetailId = (int) $pdo->lastInsertId();
+        // ── Store order details in session for payment.php ──
+        $_SESSION['pending_order'] = [
+            'user_id'      => $userId,
+            'items'        => $cartItems,
+            'subtotal'     => $subtotal,
+            'tax'          => $tax,
+            'total'        => $total,
+            'ship_name'    => $shipName,
+            'ship_phone'   => $shipPhone,
+            'ship_address' => $shipAddress,
+            'notes'        => $notes,
+            'created_at'   => time(),
+        ];
 
-            // 2. Insert each line item into `orders`
-            foreach ($cartItems as $item) {
-                $stmt = $pdo->prepare(
-                    "INSERT INTO orders (order_id, product_id, quantity, unit_price)
-                     VALUES (?, ?, ?, ?)"
-                );
-                $stmt->execute([
-                    $orderDetailId,
-                    $item['product_id'],
-                    $item['quantity'],
-                    $item['price'],      // lock the price at order time
-                ]);
-
-                // 3. Decrement product stock
-                $stmt = $pdo->prepare(
-                    "UPDATE product
-                     SET stock_quantity = stock_quantity - ?
-                     WHERE id = ?"
-                );
-                $stmt->execute([$item['quantity'], $item['product_id']]);
-            }
-
-            // 4. Clear the cart
-            cartClear($pdo, $userId);
-
-            $pdo->commit();
-
-            $_SESSION['success'] = "Order #$orderDetailId placed successfully! Thank you.";
-            header('Location: ../orders/index.php');
-            exit();
-
-        } catch (Exception $e) {
-            $pdo->rollBack();
-            $errors[] = "Failed to place order. Please try again.";
-        }
+        // ── Redirect to payment page ──
+        header('Location: payment.php');
+        exit();
     }
 }
 
@@ -196,7 +152,7 @@ include '../../templates/header.php';
                 </div>
 
                 <button type="submit" class="btn btn-success btn-lg">
-                    &#10004; Place Order
+                    Continue to Payment &rarr;
                 </button>
                 <a href="index.php" class="btn btn-secondary" style="margin-left:10px;">
                     &larr; Back to Cart
@@ -205,7 +161,7 @@ include '../../templates/header.php';
         </div>
     </div>
 
-    <!-- ── Order summary ── -->
+    <!-- ── Order summary sidebar ── -->
     <div class="checkout-summary-col">
         <div class="checkout-section">
             <h3>Your Order</h3>
@@ -246,6 +202,10 @@ include '../../templates/header.php';
                     </tr>
                 </tfoot>
             </table>
+
+            <p style="font-size:12px;color:#888;margin-top:12px;text-align:center;">
+                🔒 You will enter payment details on the next step
+            </p>
         </div>
     </div>
 
