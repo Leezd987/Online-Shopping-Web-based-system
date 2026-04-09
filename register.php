@@ -500,7 +500,7 @@ hr {
                     <label>Account Type <span class="required">*</span></label>
                     <div class="role-options">
                         <label>
-                            <input type="radio" name="role" value="user" <?php echo $selected_role == 'user' ? 'checked' : ''; ?>>
+                            <input type="radio" name="role" value="member" <?php echo $selected_role == 'member' ? 'checked' : ''; ?>>
                             👤 User (Normal Member)
                         </label>
                         <label>
