@@ -487,3 +487,62 @@ $(function () {
         });
  
     } // end payment page guard
+
+    /* ================================================================
+       8. Slider functions  (Index.php)
+       ================================================================ */
+        // Slider functionality for homepage // 
+        $(document).ready(function() {
+            let currentSlide = 0;
+            let slideInterval;
+            const slides = $('.slide');
+            const dots = $('.dot');
+            const prevBtn = $('#sliderPrev');
+            const nextBtn = $('#sliderNext');
+
+            function showSlide(index) {
+                slides.removeClass('active');
+                dots.removeClass('active');
+                
+                if (index < 0) index = slides.length - 1;
+                if (index >= slides.length) index = 0;
+                
+                slides.eq(index).addClass('active');
+                dots.eq(index).addClass('active');
+                currentSlide = index;
+            }
+
+            function nextSlide() { showSlide(currentSlide + 1); }
+            function prevSlide() { showSlide(currentSlide - 1); }
+
+            if (nextBtn.length) nextBtn.on('click', nextSlide);
+            if (prevBtn.length) prevBtn.on('click', prevSlide);
+            
+            dots.on('click', function() {
+                showSlide($(this).data('slide'));
+            });
+
+            // Auto-advance slides every 5 seconds
+            if (slides.length > 0) {
+                slideInterval = setInterval(nextSlide, 5000);
+                
+                // Pause on hover
+                $('.slider-container').on('mouseenter', function() {
+                    clearInterval(slideInterval);
+                }).on('mouseleave', function() {
+                    slideInterval = setInterval(nextSlide, 5000);
+                });
+            }
+        });
+        // Product slider navigation
+        function slideProducts(direction, btn) {
+            const wrapper = btn.closest('.slider-wrapper');
+            const container = wrapper.querySelector('.product-slider-container');
+            const scrollAmount = 300;
+            
+            if (direction === -1) {
+                container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+            } else {
+                container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            }
+        }
