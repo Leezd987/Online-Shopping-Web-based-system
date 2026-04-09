@@ -51,24 +51,30 @@ try {
 }
 
 // ========== CANCELLATION CODE ==========
+define('CANCEL_WINDOW_SECONDS', 300); // 5 minutes
+
+function withinCancelWindow(string $createdAt): bool {
+    return (time() - strtotime($createdAt)) < CANCEL_WINDOW_SECONDS;
+}
+
+function canCancel(array $order): bool {
+    return $order['status'] === 'paid' && withinCancelWindow($order['created_at']);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order'])) {
-    // Only allow cancellation for pending orders
-    if ($order['status'] == 'pending') {
-        $stmt = $pdo->prepare("UPDATE order_detail SET status = 'cancelled' WHERE id = ? AND user_id = ?");
-        if ($stmt->execute([$order_id, $user_id])) {
-            $_SESSION['success'] = "Order #$order_id has been cancelled successfully.";
-            header("Location: detail.php?id=$order_id");
-            exit();
-        } else {
-            $_SESSION['error'] = "Failed to cancel order. Please try again.";
-            header("Location: detail.php?id=$order_id");
-            exit();
-        }
-    } else {
-        $_SESSION['error'] = "Only pending orders can be cancelled.";
+    if (!canCancel($order)) {
+        $_SESSION['error'] = "This order can no longer be cancelled. Orders can only be cancelled within 5 minutes of payment and while in 'paid' status.";
         header("Location: detail.php?id=$order_id");
         exit();
     }
+    $stmt = $pdo->prepare("UPDATE order_detail SET status = 'cancelled' WHERE id = ? AND user_id = ? AND status = 'paid'");
+    if ($stmt->execute([$order_id, $user_id]) && $stmt->rowCount()) {
+        $_SESSION['success'] = "Order #$order_id has been cancelled successfully.";
+    } else {
+        $_SESSION['error'] = "Failed to cancel order. Please try again.";
+    }
+    header("Location: detail.php?id=$order_id");
+    exit();
 }
 // ========== END CANCELLATION CODE ==========
 
@@ -125,10 +131,9 @@ include '../../templates/header.php';
         font-size: 12px;
         font-weight: bold;
     }
-    .status-pending { background: #ffc107; color: #000; }
     .status-confirmed { background: #17a2b8; color: #fff; }
-    .status-paid { background: #6f42c1; color: #fff; }
-    .status-shipped { background: #007bff; color: #fff; }
+    .status-paid      { background: #6f42c1; color: #fff; }
+    .status-shipped   { background: #007bff; color: #fff; }
     .status-delivered { background: #28a745; color: #fff; }
     .status-cancelled { background: #dc3545; color: #fff; }
     .items-table {
@@ -190,8 +195,10 @@ include '../../templates/header.php';
         margin-top: 15px;
         transition: background 0.3s;
     }
-    .cancel-btn:hover {
-        background: #c82333;
+    .cancel-btn:hover { background: #c82333; }
+    .cancel-btn:disabled {
+        background: #aaa;
+        cursor: not-allowed;
     }
     .cancel-section {
         margin-top: 20px;
@@ -203,6 +210,35 @@ include '../../templates/header.php';
         color: #888;
         margin-top: 8px;
         text-align: center;
+    }
+    /* Countdown timer */
+    .countdown-bar-wrap {
+        background: #e9ecef;
+        border-radius: 4px;
+        height: 6px;
+        margin: 10px 0 6px;
+        overflow: hidden;
+    }
+    .countdown-bar {
+        height: 100%;
+        background: #28a745;
+        transition: width 1s linear, background 1s;
+        border-radius: 4px;
+    }
+    .countdown-bar.urgent { background: #dc3545; }
+    .countdown-timer {
+        font-size: 13px;
+        font-weight: 600;
+        color: #555;
+        text-align: center;
+    }
+    .countdown-timer.urgent { color: #dc3545; }
+    .cancel-window-expired {
+        font-size: 12px;
+        color: #888;
+        margin-top: 8px;
+        text-align: center;
+        font-style: italic;
     }
 </style>
 
@@ -235,15 +271,61 @@ include '../../templates/header.php';
             </p>
             <p><strong>Total Amount:</strong> <span class="total-amount">RM <?php echo number_format($order['total_price'], 2); ?></span></p>
             
-            <!-- Cancel Button - Only shows for pending orders -->
-            <?php if ($order['status'] == 'pending'): ?>
+            <!-- Cancel Button - only for paid orders within 5-minute window -->
+            <?php
+            $secondsElapsed  = time() - strtotime($order['created_at']);
+            $secondsLeft     = CANCEL_WINDOW_SECONDS - $secondsElapsed;
+            $canCancelNow    = canCancel($order);
+            ?>
+            <?php if ($order['status'] === 'paid'): ?>
                 <div class="cancel-section">
-                    <form method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? This action cannot be undone.');">
-                        <button type="submit" name="cancel_order" class="cancel-btn">
-                            ❌ Cancel Order
-                        </button>
-                    </form>
-                    <p class="cancel-note">Only pending orders can be cancelled.</p>
+                    <?php if ($canCancelNow): ?>
+                        <form method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? This action cannot be undone.');">
+                            <button type="submit" name="cancel_order" class="cancel-btn" id="cancel-btn">
+                                ❌ Cancel Order
+                            </button>
+                        </form>
+                        <div class="countdown-bar-wrap">
+                            <div class="countdown-bar" id="countdown-bar"></div>
+                        </div>
+                        <div class="countdown-timer" id="countdown-timer"></div>
+                        <p class="cancel-note">You can cancel this order within 5 minutes of payment.</p>
+                        <script>
+                            (function () {
+                                var secondsLeft  = <?php echo (int) $secondsLeft; ?>;
+                                var totalSeconds = <?php echo CANCEL_WINDOW_SECONDS; ?>;
+                                var bar          = document.getElementById('countdown-bar');
+                                var timerEl      = document.getElementById('countdown-timer');
+                                var cancelBtn    = document.getElementById('cancel-btn');
+
+                                function update() {
+                                    if (secondsLeft <= 0) {
+                                        bar.style.width = '0%';
+                                        timerEl.textContent = 'Cancellation window has expired.';
+                                        timerEl.classList.add('urgent');
+                                        cancelBtn.disabled = true;
+                                        cancelBtn.textContent = '❌ Cancellation Expired';
+                                        return;
+                                    }
+                                    var pct = (secondsLeft / totalSeconds) * 100;
+                                    bar.style.width = pct + '%';
+                                    if (secondsLeft <= 60) {
+                                        bar.classList.add('urgent');
+                                        timerEl.classList.add('urgent');
+                                    }
+                                    var m = Math.floor(secondsLeft / 60);
+                                    var s = secondsLeft % 60;
+                                    timerEl.textContent = 'Time remaining to cancel: '
+                                        + m + ':' + (s < 10 ? '0' : '') + s;
+                                    secondsLeft--;
+                                    setTimeout(update, 1000);
+                                }
+                                update();
+                            })();
+                        </script>
+                    <?php else: ?>
+                        <p class="cancel-window-expired">⏱ The 5-minute cancellation window for this order has expired.</p>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
         </div>

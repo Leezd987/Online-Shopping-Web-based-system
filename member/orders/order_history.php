@@ -33,10 +33,11 @@ $total_pages = ceil($total_orders / $limit);
         .order-card { border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; padding: 15px; }
         .order-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #eee; }
         .order-status { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .status-pending { background: #ffc107; }
-        .status-paid { background: #17a2b8; color: white; }
+        .status-confirmed { background: #17a2b8; color: white; }
+        .status-paid { background: #6f42c1; color: white; }
         .status-shipped { background: #007bff; color: white; }
         .status-cancelled { background: #dc3545; color: white; }
+        .status-delivered { background: #28a745; color: white; }
         .order-body { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
         .btn-view { background: #007bff; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; }
         .pagination { margin-top: 20px; display: flex; justify-content: center; gap: 5px; }

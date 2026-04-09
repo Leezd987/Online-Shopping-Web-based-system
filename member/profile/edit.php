@@ -25,7 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
     if ($e = validateRequired($currentPw, 'Current password')) $pwErrors[] = $e;
     if ($e = validateRequired($newPw, 'New password'))          $pwErrors[] = $e;
-    if ($e = validateMinLength($newPw, 'New password', 6))      $pwErrors[] = $e;
+    if ($e = validateMinLength($newPw, 'New password', 8))      $pwErrors[] = $e;
+    if (empty($pwErrors) && !preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/', $newPw))
+        $pwErrors[] = "Password must contain: uppercase, lowercase, number, and special character (@\$!%*?&).";
     if ($e = validatePasswordMatch($newPw, $confirmPw))         $pwErrors[] = $e;
 
     if (empty($pwErrors)) {
@@ -59,21 +61,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
     if ($e = validateRequired($fullName, 'Full name'))       $errors[] = $e;
     if ($e = validateMaxLength($fullName, 'Full name', 100)) $errors[] = $e;
+    if (!empty($fullName) && !preg_match('/^[a-zA-Z\s]+$/', $fullName))
+        $errors[] = "Full name must contain only English letters and spaces.";
     if ($e = validateRequired($email, 'Email'))              $errors[] = $e;
     if ($e = validateEmail($email))                          $errors[] = $e;
 
-    if (!empty($phone)) {
-        if (strpos($phone, '-') === false) {
-            $errors[] = "Phone number must include a hyphen.";
-        } else {
-            $parts       = explode('-', $phone, 2);
-            $afterHyphen = preg_replace('/\D/', '', $parts[1] ?? '');
-            $len         = strlen($afterHyphen);
-            if ($len < 7 || $len > 8) {
-                $errors[] = "Phone number must have 7 or 8 digits after the hyphen (e.g. 01X-XXXXXXX or 01X-XXXXXXXX).";
-            }
-        }
+    if (empty($address)) {
+        $errors[] = "Address is required.";
+    } elseif (strlen($address) < 10) {
+        $errors[] = "Please enter a complete address (at least 10 characters).";
     }
+
+    if (!empty($phone) && !preg_match('/^\d{3}-\d{7,8}$/', $phone))
+        $errors[] = "Phone number must be in format: 01X-XXXXXXX (3 digits, hyphen, 7–8 digits).";
 
     if (empty($errors)) {
         $chk = $pdo->prepare("SELECT id FROM user WHERE email = ? AND id != ?");
@@ -108,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $upd = $pdo->prepare(
             "UPDATE user SET full_name = ?, email = ?, phone = ?, address = ?, photo_url = ? WHERE id = ?"
         );
-        $upd->execute([$fullName, $email, $phone ?: null, $address ?: null, $photoUrl, $_SESSION['user_id']]);
+        $upd->execute([$fullName, $email, $phone ?: null, $address, $photoUrl, $_SESSION['user_id']]);
 
         if ($photoChanged) {
             $_SESSION['success'] = "Profile photo updated successfully!";
@@ -172,7 +172,13 @@ include '../../templates/header.php';
                        accept="image/jpeg,image/png,image/gif,image/webp">
 
                 <div class="form-row">
-                    <?php inputField('Full Name', 'full_name', 'text', $fullName, true); ?>
+                    <div class="form-group">
+                        <label for="full_name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="full_name" name="full_name"
+                               value="<?php echo htmlspecialchars($fullName); ?>"
+                               class="form-control" required>
+                        <small class="text-muted">Only letters and spaces</small>
+                    </div>
                     <?php inputField('Email Address', 'email', 'email', $email, true); ?>
                 </div>
 
@@ -183,13 +189,18 @@ include '../../templates/header.php';
                            placeholder="e.g. 012-3456789"
                            class="form-control">
                     <small class="text-muted">
-                        Format: <strong>prefix-number</strong> with 7–8 digits after the hyphen
-                        (e.g. 01X-XXXXXXX or 01X-XXXXXXXX)
+                        Format: <strong>01X-XXXXXXX</strong> (3 digits, hyphen, 7–8 digits)
                     </small>
                     <div id="phone-error" class="field-error"></div>
                 </div>
 
-                <?php textareaField('Delivery Address', 'address', $address, 3); ?>
+                <div class="form-group">
+                    <label for="address">Delivery Address <span class="required">*</span></label>
+                    <textarea id="address" name="address" rows="3"
+                              class="form-control" required
+                              placeholder="e.g. 123, Jalan SS2/24, 47300 Petaling Jaya"><?php echo htmlspecialchars($address); ?></textarea>
+                    <small class="text-muted">Please enter your complete address (at least 10 characters)</small>
+                </div>
 
                 <div style="display:flex; gap:12px; margin-top:10px;">
                     <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -223,7 +234,7 @@ include '../../templates/header.php';
                     <div class="form-group">
                         <label for="new_password">New Password</label>
                         <input type="password" id="new_password" name="new_password"
-                               class="form-control" placeholder="At Least 6 Characters" required>
+                               class="form-control" placeholder="Min 8 chars: A-Z, a-z, 0-9, @$!%*?&" required>
                         <div id="pw-strength"></div>
                     </div>
                     <div class="form-group">

@@ -5,11 +5,8 @@ $(function () {
        ================================================================ */
     function validatePhone(val) {
         if (!val) return null;
-        if (val.indexOf('-') === -1)
-            return 'Phone number must include a hyphen (e.g. 012-3456789).';
-        var afterHyphen = val.split('-')[1].replace(/\D/g, '');
-        if (afterHyphen.length < 7 || afterHyphen.length > 8)
-            return 'Phone must have 7 or 8 digits after the hyphen.';
+        if (!/^\d{3}-\d{7,8}$/.test(val))
+            return 'Phone number must be in format: 01X-XXXXXXX (3 digits, hyphen, 7–8 digits).';
         return null;
     }
  
@@ -254,19 +251,46 @@ $(function () {
             $(this).removeClass('input-error');
         }
     });
+
+    // Full name — allow only letters and spaces (mirrors register.php)
+    $(document).on('input', '#full_name', function () {
+        this.value = this.value.replace(/[^a-zA-Z\s]/g, '');
+    });
+
+    // Phone auto-format on edit profile (mirrors register.php)
+    $(document).on('input', '#phone', function () {
+        var value = this.value.replace(/\D/g, '');
+        if (value.length > 3) {
+            value = value.slice(0, 3) + '-' + value.slice(3, 11);
+        }
+        this.value = value;
+    });
  
     // Edit profile form submit guard
     $(document).on('submit', '#edit-form', function (e) {
         var name  = $.trim($('#full_name').val());
-        var email = $.trim($('#email').val());
-        var phone = $.trim($('#phone').val());
- 
+        var email   = $.trim($('#email').val());
+        var phone   = $.trim($('#phone').val());
+        var address = $.trim($('#address').val());
+
         if (!name) {
             alert('Full name is required.');
             e.preventDefault(); return;
         }
+        if (!/^[a-zA-Z\s]+$/.test(name)) {
+            alert('Full name must contain only English letters and spaces.');
+            e.preventDefault(); return;
+        }
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             alert('Please enter a valid email address.');
+            e.preventDefault(); return;
+        }
+        if (!address) {
+            alert('Address is required.');
+            e.preventDefault(); return;
+        }
+        if (address.length < 10) {
+            alert('Please enter a complete address (at least 10 characters).');
             e.preventDefault(); return;
         }
         var phoneMsg = validatePhone(phone);
@@ -284,7 +308,7 @@ $(function () {
         var pw = $(this).val();
         if (!pw) { $('#pw-strength').text(''); return; }
         var score = 0;
-        if (pw.length >= 6)          score++;
+        if (pw.length >= 8)          score++;
         if (/[A-Z]/.test(pw))        score++;
         if (/[0-9]/.test(pw))        score++;
         if (/[^A-Za-z0-9]/.test(pw)) score++;
@@ -309,8 +333,12 @@ $(function () {
     $(document).on('submit', '#pw-form', function (e) {
         var pw   = $('#new_password').val();
         var conf = $('#confirm_password').val();
-        if (pw.length < 6) {
-            alert('New password must be at least 6 characters.');
+        if (pw.length < 8) {
+            alert('New password must be at least 8 characters.');
+            e.preventDefault(); return;
+        }
+        if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(pw)) {
+            alert('Password must contain: uppercase, lowercase, number, and special character (@$!%*?&).');
             e.preventDefault(); return;
         }
         if (pw !== conf) {
@@ -489,7 +517,7 @@ $(function () {
     } // end payment page guard
 
     /* ================================================================
-       8. Slider functions  (Index.php)
+       9. Slider functions  (Index.php)
        ================================================================ */
         // Slider functionality for homepage // 
         $(document).ready(function() {

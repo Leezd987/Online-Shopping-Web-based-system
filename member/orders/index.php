@@ -26,7 +26,6 @@ $stmt->execute([$userId]);
 $orders = $stmt->fetchAll();
 
 $statusBadge = [
-    'pending'   => ['label' => 'Pending',   'color' => '#ffc107', 'text' => '#333'],
     'confirmed' => ['label' => 'Confirmed', 'color' => '#17a2b8', 'text' => '#fff'],
     'paid'      => ['label' => 'Paid',      'color' => '#6f42c1', 'text' => '#fff'],
     'shipped'   => ['label' => 'Shipped',   'color' => '#007bff', 'text' => '#fff'],

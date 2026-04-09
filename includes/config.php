@@ -14,6 +14,8 @@ define('UPLOAD_PATH_PRODUCTS', __DIR__ . '/../assets/uploads/products/');
 define('MAX_FILE_SIZE',         2 * 1024 * 1024); // 2 MB
 define('ALLOWED_IMAGE_TYPES',  ['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 
+date_default_timezone_set('Asia/Kuala_Lumpur');
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
