@@ -3,6 +3,30 @@ require_once 'includes/config.php';
 require_once 'includes/auth.php';
 require_once 'includes/base.php';
 
+// Handle review submission - must be before any HTML output
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_review'])) {
+    $id = $_GET['id'] ?? 0;
+    if (!isLoggedIn()) {
+        $_SESSION['review_error'] = 'Please login to leave a review.';
+    } else {
+        $rating = (int)$_POST['rating'];
+        $review_text = trim($_POST['review']);
+        
+        if ($rating >= 1 && $rating <= 5 && !empty($review_text)) {
+            $stmt = $pdo->prepare("INSERT INTO reviews (product_id, user_id, rating, review) VALUES (?, ?, ?, ?)");
+            if ($stmt->execute([$id, $_SESSION['user_id'], $rating, $review_text])) {
+                $_SESSION['review_success'] = 'Thank you for your review!';
+            } else {
+                $_SESSION['review_error'] = 'Failed to submit review. Please try again.';
+            }
+        } else {
+            $_SESSION['review_error'] = 'Please provide a rating (1-5) and review text.';
+        }
+    }
+    header('Location: product-detail.php?id=' . $id);
+    exit();
+}
+
 // Get product ID from URL
 $id = $_GET['id'] ?? 0;
 
@@ -19,81 +43,101 @@ $stmt = $pdo->prepare("SELECT p.*, c.name as category_name
 $stmt->execute([$id]);
 $product = $stmt->fetch();
 
-// If product not found, redirect to products page
 if (!$product) {
     $_SESSION['error'] = "Product not found";
     header('Location: products.php');
     exit();
 }
 
-// Get related products (same category, excluding current product)
+// Get related products
 $stmt = $pdo->prepare("SELECT * FROM product 
                        WHERE category_id = ? AND id != ? 
                        LIMIT 8");
 $stmt->execute([$product['category_id'], $id]);
 $related_products = $stmt->fetchAll();
 
+// Get average rating and total reviews
+$stmt = $pdo->prepare("SELECT AVG(rating) as avg_rating, COUNT(*) as total_reviews FROM reviews WHERE product_id = ?");
+$stmt->execute([$product['id']]);
+$rating_data = $stmt->fetch();
+
+// Get all reviews
+$stmt = $pdo->prepare("SELECT r.*, u.username, u.full_name FROM reviews r LEFT JOIN user u ON r.user_id = u.id WHERE r.product_id = ? ORDER BY r.created_at DESC");
+$stmt->execute([$product['id']]);
+$reviews = $stmt->fetchAll();
+
+// Function to display stars
+function displayStars($rating) {
+    $stars = '';
+    for ($i = 1; $i <= 5; $i++) {
+        $stars .= ($i <= $rating)
+            ? '<span class="star-filled">★</span>'
+            : '<span class="star-empty">☆</span>';
+    }
+    return $stars;
+}
+
 include 'templates/header.php';
 ?>
 
-        <div style="max-width: 1200px; margin: 0 auto;">
-            <!-- Breadcrumb navigation -->
-            <div style="margin-bottom: 20px; padding: 10px 0; border-bottom: 1px solid #eee;">
-                <a href="index.php" style="color: #007bff; text-decoration: none;">Home</a> &gt;
-                <a href="products.php" style="color: #007bff; text-decoration: none;">Products</a> &gt;
-                <a href="products.php?category=<?php echo $product['category_id']; ?>" 
-                style="color: #007bff; text-decoration: none;">
-                    <?php echo htmlspecialchars($product['category_name']); ?>
-                </a> &gt;
-                <span><?php echo htmlspecialchars($product['name']); ?></span>
+<div style="max-width: 1200px; margin: 0 auto;">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="index.php">Home</a> &gt;
+        <a href="products.php">Products</a> &gt;
+        <a href="products.php?category=<?php echo $product['category_id']; ?>">
+            <?php echo htmlspecialchars($product['category_name']); ?>
+        </a> &gt;
+        <span><?php echo htmlspecialchars($product['name']); ?></span>
+    </div>
+
+    <!-- Main product section -->
+    <div class="product-detail-layout">
+        <div class="product-image">
+            <img src="assets/uploads/products/<?php echo $product['image_url']; ?>"
+                 alt="<?php echo htmlspecialchars($product['name']); ?>">
+        </div>
+        <div class="product-info">
+            <h1 class="product-title"><?php echo htmlspecialchars($product['name']); ?></h1>
+            <span class="product-category-badge"><?php echo htmlspecialchars($product['category_name']); ?></span>
+            <span class="price-large">RM <?php echo number_format($product['price'], 2); ?></span>
+            <span class="stock-in-stock">In Stock</span>
+            <div class="description">
+                <h3>Description:</h3>
+                <p><?php echo nl2br(htmlspecialchars($product['description'])); ?></p>
             </div>
-            
-            <!-- Main product section -->
-            <div class="product-detail-layout">
-            <div class="product-image">
-                <img src="assets/uploads/products/<?php echo $product['image_url']; ?>" 
-                     alt="<?php echo htmlspecialchars($product['name']); ?>">
-            </div>
-            <div class="product-info">
-                <h1 class="product-title"><?php echo $product['name']; ?></h1>
-                <span class="product-category-badge"><?php echo $product['category_name']; ?></span>
-                <span class="price-large">RM <?php echo number_format($product['price'], 2); ?></span>
-                <span class="stock-in-stock">In Stock</span>
-                <div class="description">
-                    <h3>Description:</h3>
-                    <p><?php echo nl2br(htmlspecialchars($product['description'])); ?></p>
-                </div>
-                <!-- Add to cart section -->
+
+            <!-- Add to cart -->
             <?php if ($product['stock_quantity'] > 0): ?>
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <div style="display: flex; gap: 10px; align-items: center;">
                         <input type="hidden" id="ajax-product-id" value="<?php echo $product['id']; ?>">
                         <div>
                             <label for="ajax-quantity" style="display: block; margin-bottom: 5px;">Quantity:</label>
-                            <input type="number" id="ajax-quantity" value="1" min="1" max="<?php echo $product['stock_quantity']; ?>" 
+                            <input type="number" id="ajax-quantity" value="1" min="1" max="<?php echo $product['stock_quantity']; ?>"
                                 style="width: 80px; padding: 8px; border: 1px solid #ddd; border-radius: 3px;">
                         </div>
-                        <button id="ajax-add-to-cart" 
+                        <button id="ajax-add-to-cart"
                                 style="background: #28a745; color: white; padding: 10px 30px; border: none; border-radius: 3px; cursor: pointer; font-size: 16px;">
                             Add to Cart
                         </button>
                     </div>
                     <div id="ajax-cart-message" style="margin-top: 10px; display: none; padding: 10px; border-radius: 5px;"></div>
-                    
+
                     <script>
                     document.getElementById('ajax-add-to-cart').addEventListener('click', function(e) {
                         e.preventDefault();
-                        
                         var btn = this;
                         var productId = document.getElementById('ajax-product-id').value;
                         var quantity = document.getElementById('ajax-quantity').value;
                         var messageDiv = document.getElementById('ajax-cart-message');
-                        
+
                         btn.disabled = true;
                         btn.textContent = 'Adding...';
                         messageDiv.style.display = 'none';
                         messageDiv.className = '';
-                        
+
                         fetch('member/cart/add.php', {
                             method: 'POST',
                             headers: {
@@ -112,8 +156,6 @@ include 'templates/header.php';
                                 messageDiv.textContent = result.body.message;
                                 messageDiv.className = 'alert-success';
                                 messageDiv.style.display = 'block';
-                                
-                                // Update cart count
                                 var cartCountSpan = document.getElementById('cart-count');
                                 if (cartCountSpan && result.body.cart_count !== undefined) {
                                     cartCountSpan.textContent = result.body.cart_count;
@@ -123,19 +165,13 @@ include 'templates/header.php';
                                 messageDiv.className = 'alert-error';
                                 messageDiv.style.display = 'block';
                             }
-                            
-                            setTimeout(function() {
-                                messageDiv.style.display = 'none';
-                            }, 3000);
+                            setTimeout(function() { messageDiv.style.display = 'none'; }, 3000);
                         })
-                        .catch(function(error) {
+                        .catch(function() {
                             messageDiv.textContent = 'Network error. Please try again.';
                             messageDiv.className = 'alert-error';
                             messageDiv.style.display = 'block';
-                            
-                            setTimeout(function() {
-                                messageDiv.style.display = 'none';
-                            }, 3000);
+                            setTimeout(function() { messageDiv.style.display = 'none'; }, 3000);
                         })
                         .finally(function() {
                             btn.disabled = false;
@@ -143,239 +179,133 @@ include 'templates/header.php';
                         });
                     });
                     </script>
-                    
-                    <style>
-                
-                    .alert-success {
-                        background: #d4edda;
-                        color: #155724;
-                        padding: 10px;
-                        border-radius: 5px;
-                        border: 1px solid #c3e6cb;
-                    }
-                    .alert-error {
-                        background: #f8d7da;
-                        color: #721c24;
-                        padding: 10px;
-                        border-radius: 5px;
-                        border: 1px solid #f5c6cb;
-                    }
-                    </style>
-                    
+
                 <?php else: ?>
-                    <div style="background: #e9ecef; padding: 15px; border-radius: 5px;">
-                        <p style="margin: 0;">Please <a href="login.php" style="color: #007bff;">login</a> to add items to your cart.</p>
+                    <div class="login-to-cart">
+                        <p>Please <a href="login.php">login</a> to add items to your cart.</p>
                     </div>
                 <?php endif; ?>
             <?php else: ?>
-                <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px;">
-                    <p style="margin: 0;">Sorry, this product is currently out of stock.</p>
+                <div class="out-of-stock">
+                    <p>Sorry, this product is currently out of stock.</p>
                 </div>
-            <?php endif; ?>           
-        
-            </div>
-        </div>
-        
-        
-            <!-- YouTube Video -->
-            <?php if (!empty($product['youtube_url'])): ?>
-                <div class="product-video">
-                    <h3>Product Video</h3>
-                    <div class="video-container">
-                        <?php
-                        // Extract YouTube video ID from URL
-                        $youtube_id = '';
-                        if (preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/', $product['youtube_url'], $matches)) {
-                            $youtube_id = $matches[1];
-                        }
-                        ?>
-                        <iframe width="100%" height="400" 
-                                src="https://www.youtube.com/embed/<?php echo $youtube_id; ?>"
-                                frameborder="0" 
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                allowfullscreen>
-                        </iframe>
-                    </div>
-                </div>
-            <?php endif; ?>        
-
-        <!-- ========== PRODUCT REVIEWS SECTION ========== -->
-        <div style="margin-top: 60px;">
-            <h2>⭐ Customer Reviews</h2>
-            
-            <?php
-            // Get average rating and total reviews
-            $stmt = $pdo->prepare("
-                SELECT AVG(rating) as avg_rating, COUNT(*) as total_reviews 
-                FROM reviews 
-                WHERE product_id = ?
-            ");
-            $stmt->execute([$product['id']]);
-            $rating_data = $stmt->fetch();
-            
-            // Get all reviews for this product
-            $stmt = $pdo->prepare("
-                SELECT r.*, u.username, u.full_name 
-                FROM reviews r
-                LEFT JOIN user u ON r.user_id = u.id
-                WHERE r.product_id = ?
-                ORDER BY r.created_at DESC
-            ");
-            $stmt->execute([$product['id']]);
-            $reviews = $stmt->fetchAll();
-            
-            // Handle review submission
-            if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_review'])) {
-                if (!isLoggedIn()) {
-                    echo '<div class="alert-error">Please login to leave a review.</div>';
-                } else {
-                    $rating = (int)$_POST['rating'];
-                    $review = trim($_POST['review']);
-                    
-                    if ($rating >= 1 && $rating <= 5 && !empty($review)) {
-                        $stmt = $pdo->prepare("
-                            INSERT INTO reviews (product_id, user_id, rating, review) 
-                            VALUES (?, ?, ?, ?)
-                        ");
-                        if ($stmt->execute([$product['id'], $_SESSION['user_id'], $rating, $review])) {
-                            echo '<div class="alert-success">Thank you for your review!</div>';
-                        }
-                    } else {
-                        echo '<div class="alert-error">Please provide a rating (1-5) and review text.</div>';
-                    }
-                }
-            }
-            
-            // Function to display stars
-            function displayStars($rating) {
-                $stars = '';
-                for ($i = 1; $i <= 5; $i++) {
-                    if ($i <= $rating) {
-                        $stars .= '<span style="color: #ffc107; font-size: 18px;">★</span>';
-                    } else {
-                        $stars .= '<span style="color: #ddd; font-size: 18px;">☆</span>';
-                    }
-                }
-                return $stars;
-            }
-            ?>
-            
-            <!-- Rating Summary -->
-            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px; display: flex; gap: 40px; align-items: center;">
-                <div style="text-align: center;">
-                    <div style="font-size: 48px; font-weight: bold;">
-                        <?php echo number_format($rating_data['avg_rating'] ?? 0, 1); ?>
-                    </div>
-                    <div>
-                        <?php echo displayStars(round($rating_data['avg_rating'] ?? 0)); ?>
-                    </div>
-                    <div style="color: #888; font-size: 14px;">
-                        Based on <?php echo $rating_data['total_reviews'] ?? 0; ?> reviews
-                    </div>
-                </div>
-                
-                <!-- Rating Distribution Bars -->
-                <div style="flex: 1;">
-                    <?php for ($i = 5; $i >= 1; $i--): 
-                        $count = $pdo->prepare("SELECT COUNT(*) as cnt FROM reviews WHERE product_id = ? AND rating = ?");
-                        $count->execute([$product['id'], $i]);
-                        $cnt = $count->fetch()['cnt'];
-                        $percentage = ($rating_data['total_reviews'] > 0) ? ($cnt / $rating_data['total_reviews'] * 100) : 0;
-                    ?>
-                    <div style="display: flex; align-items: center; gap: 10px; margin: 5px 0;">
-                        <span style="width: 30px;"><?php echo $i; ?> ★</span>
-                        <div style="flex: 1; background: #ddd; height: 8px; border-radius: 4px;">
-                            <div style="width: <?php echo $percentage; ?>%; background: #ffc107; height: 8px; border-radius: 4px;"></div>
-                        </div>
-                        <span style="width: 40px;"><?php echo $cnt; ?></span>
-                    </div>
-                    <?php endfor; ?>
-                </div>
-            </div>
-            
-            <!-- Write Review Form -->
-            <?php if (isLoggedIn() && $_SESSION['user_role'] == 'member'): ?>
-            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
-                <h3>Write a Review</h3>
-                <form method="POST">
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">Your Rating:</label>
-                        <select name="rating" required style="padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
-                            <option value="">Select Rating</option>
-                            <option value="5">★★★★★ (5 stars - Excellent)</option>
-                            <option value="4">★★★★☆ (4 stars - Good)</option>
-                            <option value="3">★★★☆☆ (3 stars - Average)</option>
-                            <option value="2">★★☆☆☆ (2 stars - Poor)</option>
-                            <option value="1">★☆☆☆☆ (1 star - Very Poor)</option>
-                        </select>
-                    </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">Your Review:</label>
-                        <textarea name="review" rows="4" required placeholder="Share your experience with this product..." 
-                                style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"></textarea>
-                    </div>
-                    <button type="submit" name="submit_review" 
-                            style="background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">
-                        Submit Review
-                    </button>
-                </form>
-            </div>
-            <?php elseif (!isLoggedIn()): ?>
-            <div style="background: #e9ecef; padding: 15px; border-radius: 10px; margin-bottom: 30px; text-align: center;">
-                <p>Please <a href="login.php" style="color: #007bff;">login</a> to leave a review.</p>
-            </div>
             <?php endif; ?>
-            
-            <!-- All Reviews List -->
-            <div>
-                <h3>All Reviews (<?php echo count($reviews); ?>)</h3>
-                
-                <?php if (empty($reviews)): ?>
-                    <p style="color: #888; text-align: center; padding: 30px;">No reviews yet. Be the first to review this product!</p>
-                <?php else: ?>
-                    <?php foreach ($reviews as $review): ?>
-                    <div style="border-bottom: 1px solid #eee; padding: 15px 0;">
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                            <div>
-                                <strong><?php echo htmlspecialchars($review['username'] ?? 'Anonymous'); ?></strong>
-                                <div><?php echo displayStars($review['rating']); ?></div>
-                            </div>
-                            <div style="color: #888; font-size: 12px;">
-                                <?php echo date('d M Y', strtotime($review['created_at'])); ?>
-                            </div>
-                        </div>
-                        <p style="margin: 0; line-height: 1.5;"><?php echo nl2br(htmlspecialchars($review['review'])); ?></p>
+        </div>
+    </div>
+
+    <!-- YouTube Video -->
+    <?php if (!empty($product['youtube_url'])): ?>
+        <div class="product-video">
+            <h3>Product Video</h3>
+            <div class="video-container">
+                <?php
+                $youtube_id = '';
+                if (preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/', $product['youtube_url'], $matches)) {
+                    $youtube_id = $matches[1];
+                }
+                ?>
+                <iframe width="100%" height="400"
+                        src="https://www.youtube.com/embed/<?php echo $youtube_id; ?>"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+        <h2>⭐ Customer Reviews</h2>
+
+        <!-- Alert messages -->
+        <?php if (isset($_SESSION['review_success'])): ?>
+            <div class="alert-success"><?php echo $_SESSION['review_success']; unset($_SESSION['review_success']); ?></div>
+        <?php endif; ?>
+        <?php if (isset($_SESSION['review_error'])): ?>
+            <div class="alert-error"><?php echo $_SESSION['review_error']; unset($_SESSION['review_error']); ?></div>
+        <?php endif; ?>
+
+        <!-- Rating Summary -->
+        <div class="rating-summary">
+            <div class="rating-average">
+                <div class="rating-number"><?php echo number_format($rating_data['avg_rating'] ?? 0, 1); ?></div>
+                <div><?php echo displayStars(round($rating_data['avg_rating'] ?? 0)); ?></div>
+                <div class="rating-count">Based on <?php echo $rating_data['total_reviews'] ?? 0; ?> reviews</div>
+            </div>
+            <div class="rating-bars">
+                <?php for ($i = 5; $i >= 1; $i--):
+                    $count = $pdo->prepare("SELECT COUNT(*) as cnt FROM reviews WHERE product_id = ? AND rating = ?");
+                    $count->execute([$product['id'], $i]);
+                    $cnt = $count->fetch()['cnt'];
+                    $percentage = ($rating_data['total_reviews'] > 0) ? ($cnt / $rating_data['total_reviews'] * 100) : 0;
+                ?>
+                <div class="rating-bar-row">
+                    <span class="rating-bar-label"><?php echo $i; ?> ★</span>
+                    <div class="rating-bar-track">
+                        <div class="rating-bar-fill" style="width: <?php echo $percentage; ?>%;"></div>
                     </div>
-                    <?php endforeach; ?>
-                <?php endif; ?>
+                    <span class="rating-bar-count"><?php echo $cnt; ?></span>
+                </div>
+                <?php endfor; ?>
             </div>
         </div>
 
-        <style>
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            border: 1px solid #c3e6cb;
-        }
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            border: 1px solid #f5c6cb;
-        }
-        </style>
-        <!-- ========== END OF REVIEWS SECTION ========== -->
-            
-   <!-- Related products slider -->
-    <?php 
-    require_once 'includes/base.php';
-    echo renderProductSlider($related_products, 'Related Products', 4);
-    ?>
+        <!-- Write Review Form -->
+        <?php if (isLoggedIn() && $_SESSION['user_role'] == 'member'): ?>
+        <div class="review-form-box">
+            <h3>Write a Review</h3>
+            <form method="POST">
+                <div class="form-group">
+                    <label>Your Rating:</label>
+                    <select name="rating" required class="form-control" style="width: auto;">
+                        <option value="">Select Rating</option>
+                        <option value="5">★★★★★ (5 stars - Excellent)</option>
+                        <option value="4">★★★★☆ (4 stars - Good)</option>
+                        <option value="3">★★★☆☆ (3 stars - Average)</option>
+                        <option value="2">★★☆☆☆ (2 stars - Poor)</option>
+                        <option value="1">★☆☆☆☆ (1 star - Very Poor)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Your Review:</label>
+                    <textarea name="review" rows="4" required placeholder="Share your experience with this product..."
+                              class="form-control"></textarea>
+                </div>
+                <button type="submit" name="submit_review" class="btn btn-success">Submit Review</button>
+            </form>
+        </div>
+        <?php elseif (!isLoggedIn()): ?>
+        <div class="login-to-review">
+            <p>Please <a href="login.php">login</a> to leave a review.</p>
+        </div>
+        <?php endif; ?>
+
+        <!-- All Reviews List -->
+        <div class="reviews-list">
+            <h3>All Reviews (<?php echo count($reviews); ?>)</h3>
+            <?php if (empty($reviews)): ?>
+                <p class="no-reviews">No reviews yet. Be the first to review this product!</p>
+            <?php else: ?>
+                <?php foreach ($reviews as $review): ?>
+                <div class="review-item">
+                    <div class="review-header">
+                        <div>
+                            <strong><?php echo htmlspecialchars($review['username'] ?? 'Anonymous'); ?></strong>
+                            <div><?php echo displayStars($review['rating']); ?></div>
+                        </div>
+                        <div class="review-date"><?php echo date('d M Y', strtotime($review['created_at'])); ?></div>
+                    </div>
+                    <p class="review-text"><?php echo nl2br(htmlspecialchars($review['review'])); ?></p>
+                </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
     </div>
+
+    <!-- Related Products -->
+    <?php echo renderProductSlider($related_products, 'Related Products', 4); ?>
+
+</div>
 
 <?php include 'templates/footer.php'; ?>

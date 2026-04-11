@@ -50,197 +50,28 @@ try {
     die("Database Error: " . $e->getMessage());
 }
 
-// ========== CANCELLATION CODE ==========
-define('CANCEL_WINDOW_SECONDS', 300); // 5 minutes
-
-function withinCancelWindow(string $createdAt): bool {
-    return (time() - strtotime($createdAt)) < CANCEL_WINDOW_SECONDS;
-}
-
-function canCancel(array $order): bool {
-    return $order['status'] === 'paid' && withinCancelWindow($order['created_at']);
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order'])) {
-    if (!canCancel($order)) {
-        $_SESSION['error'] = "This order can no longer be cancelled. Orders can only be cancelled within 5 minutes of payment and while in 'paid' status.";
+    // Only allow cancellation for pending orders
+    if ($order['status'] == 'pending') {
+        $stmt = $pdo->prepare("UPDATE order_detail SET status = 'cancelled' WHERE id = ? AND user_id = ?");
+        if ($stmt->execute([$order_id, $user_id])) {
+            $_SESSION['success'] = "Order #$order_id has been cancelled successfully.";
+            header("Location: detail.php?id=$order_id");
+            exit();
+        } else {
+            $_SESSION['error'] = "Failed to cancel order. Please try again.";
+            header("Location: detail.php?id=$order_id");
+            exit();
+        }
+    } else {
+        $_SESSION['error'] = "Only pending orders can be cancelled.";
         header("Location: detail.php?id=$order_id");
         exit();
     }
-    $stmt = $pdo->prepare("UPDATE order_detail SET status = 'cancelled' WHERE id = ? AND user_id = ? AND status = 'paid'");
-    if ($stmt->execute([$order_id, $user_id]) && $stmt->rowCount()) {
-        $_SESSION['success'] = "Order #$order_id has been cancelled successfully.";
-    } else {
-        $_SESSION['error'] = "Failed to cancel order. Please try again.";
-    }
-    header("Location: detail.php?id=$order_id");
-    exit();
 }
-// ========== END CANCELLATION CODE ==========
 
 include '../../templates/header.php';
 ?>
-
-<style>
-    .detail-container {
-        max-width: 1000px;
-        margin: 20px auto;
-        background: white;
-        border-radius: 8px;
-        padding: 25px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-    h2 {
-        color: #333;
-        margin-bottom: 20px;
-        border-bottom: 2px solid #007bff;
-        padding-bottom: 10px;
-    }
-    .back-link {
-        margin-bottom: 20px;
-        display: inline-block;
-        color: #007bff;
-        text-decoration: none;
-    }
-    .back-link:hover {
-        text-decoration: underline;
-    }
-    .info-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-        margin-bottom: 30px;
-    }
-    .info-card {
-        background: #f8f9fa;
-        padding: 20px;
-        border-radius: 8px;
-        border: 1px solid #e9ecef;
-    }
-    .info-card h3 {
-        margin-bottom: 15px;
-        color: #555;
-    }
-    .info-card p {
-        margin: 10px 0;
-    }
-    .status-badge {
-        display: inline-block;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: bold;
-    }
-    .status-confirmed { background: #17a2b8; color: #fff; }
-    .status-paid      { background: #6f42c1; color: #fff; }
-    .status-shipped   { background: #007bff; color: #fff; }
-    .status-delivered { background: #28a745; color: #fff; }
-    .status-cancelled { background: #dc3545; color: #fff; }
-    .items-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 20px;
-    }
-    .items-table th {
-        background: #f2f2f2;
-        padding: 12px;
-        text-align: left;
-        border-bottom: 1px solid #ddd;
-    }
-    .items-table td {
-        padding: 12px;
-        border-bottom: 1px solid #ddd;
-    }
-    .total-row {
-        background: #f8f9fa;
-        font-weight: bold;
-    }
-    .total-amount {
-        font-weight: bold;
-        color: #28a745;
-        font-size: 18px;
-    }
-    .product-image {
-        width: 50px;
-        height: 50px;
-        object-fit: cover;
-        border-radius: 5px;
-    }
-    .alert-success {
-        background: #d4edda;
-        color: #155724;
-        padding: 12px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-        border: 1px solid #c3e6cb;
-    }
-    .alert-error {
-        background: #f8d7da;
-        color: #721c24;
-        padding: 12px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-        border: 1px solid #f5c6cb;
-    }
-    .cancel-btn {
-        background: #dc3545;
-        color: white;
-        padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        width: 100%;
-        font-size: 14px;
-        font-weight: bold;
-        margin-top: 15px;
-        transition: background 0.3s;
-    }
-    .cancel-btn:hover { background: #c82333; }
-    .cancel-btn:disabled {
-        background: #aaa;
-        cursor: not-allowed;
-    }
-    .cancel-section {
-        margin-top: 20px;
-        padding-top: 15px;
-        border-top: 1px solid #ddd;
-    }
-    .cancel-note {
-        font-size: 12px;
-        color: #888;
-        margin-top: 8px;
-        text-align: center;
-    }
-    /* Countdown timer */
-    .countdown-bar-wrap {
-        background: #e9ecef;
-        border-radius: 4px;
-        height: 6px;
-        margin: 10px 0 6px;
-        overflow: hidden;
-    }
-    .countdown-bar {
-        height: 100%;
-        background: #28a745;
-        transition: width 1s linear, background 1s;
-        border-radius: 4px;
-    }
-    .countdown-bar.urgent { background: #dc3545; }
-    .countdown-timer {
-        font-size: 13px;
-        font-weight: 600;
-        color: #555;
-        text-align: center;
-    }
-    .countdown-timer.urgent { color: #dc3545; }
-    .cancel-window-expired {
-        font-size: 12px;
-        color: #888;
-        margin-top: 8px;
-        text-align: center;
-        font-style: italic;
-    }
-</style>
 
 <div class="detail-container">
     <a href="index.php" class="back-link">← Back to My Orders</a>
@@ -271,61 +102,15 @@ include '../../templates/header.php';
             </p>
             <p><strong>Total Amount:</strong> <span class="total-amount">RM <?php echo number_format($order['total_price'], 2); ?></span></p>
             
-            <!-- Cancel Button - only for paid orders within 5-minute window -->
-            <?php
-            $secondsElapsed  = time() - strtotime($order['created_at']);
-            $secondsLeft     = CANCEL_WINDOW_SECONDS - $secondsElapsed;
-            $canCancelNow    = canCancel($order);
-            ?>
-            <?php if ($order['status'] === 'paid'): ?>
+            <!-- Cancel Button - Only shows for pending orders -->
+            <?php if ($order['status'] == 'pending'): ?>
                 <div class="cancel-section">
-                    <?php if ($canCancelNow): ?>
-                        <form method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? This action cannot be undone.');">
-                            <button type="submit" name="cancel_order" class="cancel-btn" id="cancel-btn">
-                                ❌ Cancel Order
-                            </button>
-                        </form>
-                        <div class="countdown-bar-wrap">
-                            <div class="countdown-bar" id="countdown-bar"></div>
-                        </div>
-                        <div class="countdown-timer" id="countdown-timer"></div>
-                        <p class="cancel-note">You can cancel this order within 5 minutes of payment.</p>
-                        <script>
-                            (function () {
-                                var secondsLeft  = <?php echo (int) $secondsLeft; ?>;
-                                var totalSeconds = <?php echo CANCEL_WINDOW_SECONDS; ?>;
-                                var bar          = document.getElementById('countdown-bar');
-                                var timerEl      = document.getElementById('countdown-timer');
-                                var cancelBtn    = document.getElementById('cancel-btn');
-
-                                function update() {
-                                    if (secondsLeft <= 0) {
-                                        bar.style.width = '0%';
-                                        timerEl.textContent = 'Cancellation window has expired.';
-                                        timerEl.classList.add('urgent');
-                                        cancelBtn.disabled = true;
-                                        cancelBtn.textContent = '❌ Cancellation Expired';
-                                        return;
-                                    }
-                                    var pct = (secondsLeft / totalSeconds) * 100;
-                                    bar.style.width = pct + '%';
-                                    if (secondsLeft <= 60) {
-                                        bar.classList.add('urgent');
-                                        timerEl.classList.add('urgent');
-                                    }
-                                    var m = Math.floor(secondsLeft / 60);
-                                    var s = secondsLeft % 60;
-                                    timerEl.textContent = 'Time remaining to cancel: '
-                                        + m + ':' + (s < 10 ? '0' : '') + s;
-                                    secondsLeft--;
-                                    setTimeout(update, 1000);
-                                }
-                                update();
-                            })();
-                        </script>
-                    <?php else: ?>
-                        <p class="cancel-window-expired">⏱ The 5-minute cancellation window for this order has expired.</p>
-                    <?php endif; ?>
+                    <form method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? This action cannot be undone.');">
+                        <button type="submit" name="cancel_order" class="cancel-btn">
+                            ❌ Cancel Order
+                        </button>
+                    </form>
+                    <p class="cancel-note">Only pending orders can be cancelled.</p>
                 </div>
             <?php endif; ?>
         </div>
@@ -341,11 +126,12 @@ include '../../templates/header.php';
         </div>
     </div>
     
-    <h3>🛍️ Order Items</h3>
-    
-    <?php if (empty($items)): ?>
-        <p>No items found for this order.</p>
-    <?php else: ?>
+<h3>🛍️ Order Items</h3>
+
+<?php if (empty($items)): ?>
+    <p>No items found for this order.</p>
+<?php else: ?>
+    <div class="table-responsive">
         <table class="items-table">
             <thead>
                 <tr>
@@ -359,29 +145,34 @@ include '../../templates/header.php';
                 <?php foreach ($items as $item): 
                     $subtotal = $item['quantity'] * $item['unit_price'];
                 ?>
-                <tr>
-                    <td>
-                        <?php if ($item['image_url']): ?>
-                            <img src="../../assets/uploads/products/<?php echo $item['image_url']; ?>" 
-                                 class="product-image" 
-                                 alt="<?php echo htmlspecialchars($item['product_name']); ?>">
-                        <?php endif; ?>
-                        <?php echo htmlspecialchars($item['product_name'] ?? 'Product #' . $item['product_id']); ?>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px 15px; vertical-align: middle;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <?php if (!empty($item['image_url'])): ?>
+                                <img src="../../assets/uploads/products/<?php echo htmlspecialchars($item['image_url']); ?>" 
+                                     style="width: 50px; height: 50px; min-width: 50px; max-width: 50px; object-fit: cover; border-radius: 5px;" 
+                                     alt="<?php echo htmlspecialchars($item['product_name']); ?>">
+                            <?php else: ?>
+                                <div style="width: 50px; height: 50px; background: #f0f0f0; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #999;">📷</div>
+                            <?php endif; ?>
+                            <span style="font-size: 14px; font-weight: 500;"><?php echo htmlspecialchars($item['product_name'] ?? 'Product #' . $item['product_id']); ?></span>
+                        </div>
                     </td>
-                    <td>RM <?php echo number_format($item['unit_price'], 2); ?></td>
-                    <td><?php echo $item['quantity']; ?></td>
-                    <td>RM <?php echo number_format($subtotal, 2); ?></td>
+                    <td style="padding: 12px 15px;">RM <?php echo number_format($item['unit_price'], 2); ?></td>
+                    <td style="padding: 12px 15px;"><?php echo $item['quantity']; ?></td>
+                    <td style="padding: 12px 15px;">RM <?php echo number_format($subtotal, 2); ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
             <tfoot>
-                <tr class="total-row">
-                    <td colspan="3"><strong>Total</strong></td>
-                    <td><strong>RM <?php echo number_format($order['total_price'], 2); ?></strong></td>
+                <tr class="total-row" style="background: #f8f9fa; font-weight: bold;">
+                    <td colspan="3" style="padding: 15px; text-align: right;"><strong>Total</strong></td>
+                    <td style="padding: 15px;"><strong>RM <?php echo number_format($order['total_price'], 2); ?></strong></td>
                 </tr>
             </tfoot>
         </table>
-    <?php endif; ?>
+    </div>
+<?php endif; ?>
 </div>
 
 <?php include '../../templates/footer.php'; ?>
