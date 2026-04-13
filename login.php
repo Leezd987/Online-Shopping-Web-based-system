@@ -12,7 +12,7 @@ $error = '';
 $username = '';
 $block_message = '';
 
-// Clean old login attempts (older than 1 hour)
+// Clean old login attempts
 $cleanup = $pdo->prepare("DELETE FROM login_attempts WHERE attempt_time < DATE_SUB(NOW(), INTERVAL 1 HOUR)");
 $cleanup->execute();
 
@@ -24,10 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($username) || empty($password)) {
         $error = 'Please enter both username and password';
     } else {
-        // Get email from username input (for blocking check)
         $email_input = $username;
         
-        // Check if this email is blocked
         $check_block = $pdo->prepare("
             SELECT COUNT(*) as attempts 
             FROM login_attempts 
@@ -39,13 +37,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($attempts >= 3) {
             $block_message = 'Too many failed attempts. Please try again after 15 minutes.';
         } else {
-            // Normal login check
             $stmt = $pdo->prepare("SELECT * FROM user WHERE username = ? OR email = ?");
             $stmt->execute([$username, $username]);
             $user = $stmt->fetch();
             
             if ($user && password_verify($password, $user['password_hash'])) {
-                // Login success! Clear failed attempts
                 $clear_attempts = $pdo->prepare("DELETE FROM login_attempts WHERE email = ?");
                 $clear_attempts->execute([$user['email']]);
                 
@@ -54,7 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_role'] = $user['role'];
                 $_SESSION['full_name'] = $user['full_name'];
                 
-                // Remember me handling
                 if ($remember) {
                     $token = bin2hex(random_bytes(32));
                     setcookie('remember_token', $token, time() + (86400 * 30), '/');
@@ -62,7 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $updateStmt->execute([$token, $user['id']]);
                 }
                 
-                // Update last login time
                 $updateLogin = $pdo->prepare("UPDATE user SET last_login = NOW() WHERE id = ?");
                 $updateLogin->execute([$user['id']]);
                 
@@ -73,10 +67,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 exit();
             } else {
-                // Login failed! Record to login_attempts table
                 $error = 'Invalid username/email or password';
                 
-                // Get email address (if username was entered)
                 $email_to_log = $email_input;
                 $find_email = $pdo->prepare("SELECT email FROM user WHERE username = ? OR email = ?");
                 $find_email->execute([$username, $username]);
@@ -89,7 +81,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $insert_attempt = $pdo->prepare("INSERT INTO login_attempts (email, ip_address, attempt_time) VALUES (?, ?, NOW())");
                 $insert_attempt->execute([$email_to_log, $ip_address]);
                 
-                // Check new attempt count
                 $check_new_count = $pdo->prepare("
                     SELECT COUNT(*) as attempts 
                     FROM login_attempts 
@@ -107,58 +98,253 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<?php include 'templates/header.php'; ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Online Fruit Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-<div class="login-container" style="max-width: 400px; margin: 50px auto;">
-    <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-        <h2 style="text-align: center; margin-bottom: 20px;">Login</h2>
-        
-        <?php if ($block_message): ?>
-            <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #f5c6cb;">
-                <?php echo htmlspecialchars($block_message); ?>
-            </div>
-        <?php endif; ?>
-        
-        <?php if ($error && !$block_message): ?>
-            <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #f5c6cb;">
-                <?php echo htmlspecialchars($error); ?>
-            </div>
-        <?php endif; ?>
-        
-        <?php if (!$block_message): ?>
-        <form method="POST" action="">
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Username or Email:</label>
-                <input type="text" name="username" value="<?php echo htmlspecialchars($username); ?>" 
-                       style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" required>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: #ffffff;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            max-width: 500px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .login-header h2 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .login-header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .login-body {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group label .required {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #555;
+            font-weight: normal;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .forgot-link {
+            font-size: 14px;
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-block {
+            background-color: #fef3c7;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .register-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        hr {
+            margin: 25px 0;
+            border: none;
+            border-top: 1px solid #eee;
+        }
+
+        @media (max-width: 768px) {
+            .login-body {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>Welcome Back!</h2>
+                <p>Login to your account</p>
             </div>
             
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Password:</label>
-                <input type="password" name="password" 
-                       style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" required>
+            <div class="login-body">
+                <?php if ($block_message): ?>
+                    <div class="alert alert-block">
+                        <?php echo htmlspecialchars($block_message); ?>
+                    </div>
+                <?php endif; ?>
+                
+                <?php if ($error && !$block_message): ?>
+                    <div class="alert alert-error">
+                        <?php echo htmlspecialchars($error); ?>
+                    </div>
+                <?php endif; ?>
+                
+                <?php if (!$block_message): ?>
+                <form method="POST" action="">
+                    <div class="form-group">
+                        <label>Username or Email <span class="required">*</span></label>
+                        <input type="text" name="username" value="<?php echo htmlspecialchars($username); ?>" 
+                               placeholder="Enter your username or email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Password <span class="required">*</span></label>
+                        <input type="password" name="password" 
+                               placeholder="Enter your password" required>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" name="remember"> Remember Me
+                        </label>
+                        <a href="password-reset.php" class="forgot-link">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn-login">Login</button>
+                </form>
+                <?php endif; ?>
+                
+                <div class="register-link">
+                    Don't have an account? <a href="register.php">Register here</a>
+                </div>
             </div>
-            
-            <div style="margin-bottom: 15px;">
-                <label>
-                    <input type="checkbox" name="remember"> Remember Me
-                </label>
-            </div>
-            
-            <button type="submit" style="background: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 5px; width: 100%; cursor: pointer; font-size: 16px;">
-                Login
-            </button>
-            
-            <div style="margin-top: 15px; text-align: center;">
-                <a href="password-reset.php" style="color: #007bff; text-decoration: none;">Forgot Password?</a>
-            </div>
-        </form>
-        <?php endif; ?>
-        
-        <div style="margin-top: 15px; text-align: center;">
-            Don't have an account? <a href="register.php" style="color: #007bff; text-decoration: none;">Register here</a>
         </div>
     </div>
-</div>
-
-<?php include 'templates/footer.php'; ?>
+</body>
+</html>
