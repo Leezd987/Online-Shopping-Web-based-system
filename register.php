@@ -412,7 +412,7 @@ hr {
                 <div class="form-row">
                     <div class="form-group">
                         <label>Username <span class="required">*</span></label>
-                        <input type="text" name="username" value="<?php echo htmlspecialchars($username); ?>" placeholder="e.g., john123" required>
+                        <input type="text" name="username" value="<?php echo htmlspecialchars($username); ?>" placeholder="e.g., John" required>
                         <small>Only letters (a-z, A-Z), minimum 3 characters</small>
                     </div>
                     
