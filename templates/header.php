@@ -10,23 +10,23 @@
 <body>
     
 <header>
-    <nav style="background: #333; color: white; padding: 15px;">
-        <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
-            
+    <nav class="site-nav">
+        <div class="site-nav-inner">
+
             <!-- Logo / Site Title -->
-            <a href="<?php echo BASE_URL; ?>/index.php" style="color: white; text-decoration: none; font-size: 20px; font-weight: bold;">
+            <a href="<?php echo BASE_URL; ?>/index.php" class="site-nav-logo">
                 🛒 MyElectronics
             </a>
-            
+
             <!-- Navigation Links -->
-            <div style="display: flex; gap: 20px;">
-                <a href="<?php echo BASE_URL; ?>/index.php" style="color: white; text-decoration: none;">Home</a>
-                
+            <div class="site-nav-links">
+                <a href="<?php echo BASE_URL; ?>/index.php">Home</a>
+
                 <!-- Show Products link for members and guests only (not admin) -->
                 <?php if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin'): ?>
-                    <a href="<?php echo BASE_URL; ?>/products.php" style="color: white; text-decoration: none;">Products</a>
+                    <a href="<?php echo BASE_URL; ?>/products.php">Products</a>
                 <?php endif; ?>
-                
+
                 <!-- Member Links -->
                 <?php if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'member'): ?>
                     <a href="<?php echo BASE_URL; ?>/member/cart/index.php" style="color: white; text-decoration: none;">Cart</a>
@@ -46,7 +46,7 @@
                     <a href="<?php echo BASE_URL; ?>/member/orders/index.php" style="color: white; text-decoration: none;">My Orders</a>
                     <a href="<?php echo BASE_URL; ?>/member/profile/index.php" style="color: white; text-decoration: none;">Profile</a>
                 <?php endif; ?>
-                
+
                 <!-- Admin Links -->
                 <?php if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin'): ?>
                     <a href="<?php echo BASE_URL; ?>/admin/products/index.php" style="color: white; text-decoration: none;">Manage Products</a>
@@ -54,23 +54,23 @@
                     <a href="<?php echo BASE_URL; ?>/admin/members/index.php" style="color: white; text-decoration: none;">Manage Members</a>
                     <a href="<?php echo BASE_URL; ?>/admin/members/admin_crud.php" style="color: white; text-decoration: none;">Manage Admins</a>
                 <?php endif; ?>
-                
+
                 <!-- Guest Links -->
                 <?php if (!isset($_SESSION['user_id'])): ?>
-                    <a href="<?php echo BASE_URL; ?>/login.php" style="color: white; text-decoration: none;">Login</a>
-                    <a href="<?php echo BASE_URL; ?>/register.php" style="color: white; text-decoration: none;">Register</a>
+                    <a href="<?php echo BASE_URL; ?>/login.php">Login</a>
+                    <a href="<?php echo BASE_URL; ?>/register.php">Register</a>
                 <?php endif; ?>
             </div>
-            
+
             <!-- User Info / Logout -->
-            <div>
+            <div class="site-nav-user">
                 <?php if (isset($_SESSION['user_id'])): ?>
-                    <span style="color: white; margin-right: 15px;">Welcome, <?php echo $_SESSION['username']; ?></span>
-                    <a href="<?php echo BASE_URL; ?>/logout.php" style="color: white; text-decoration: none;">Logout</a>
+                    <span>Welcome, <?php echo $_SESSION['username']; ?></span>
+                    <a href="<?php echo BASE_URL; ?>/logout.php">Logout</a>
                 <?php endif; ?>
             </div>
         </div>
     </nav>
 </header>
 
-<main style="max-width: 1200px; margin: 20px auto; padding: 0 15px;">
+<main class="site-main">
