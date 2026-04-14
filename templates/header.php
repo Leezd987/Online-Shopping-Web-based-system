@@ -29,7 +29,7 @@
                 
                 <!-- Member Links -->
                 <?php if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'member'): ?>
-                    <a href="<?php echo BASE_URL; ?>/member/cart/index.php" style="color: white; text-decoration: none;">Cart 
+                    <a href="<?php echo BASE_URL; ?>/member/cart/index.php" style="color: white; text-decoration: none;">Cart</a>
                         <span id="cart-count" style="background: #ffc107; color: #000; padding: 2px 6px; border-radius: 10px; font-size: 12px;">
                             <?php
                             if (isset($_SESSION['user_id'])) {
@@ -42,6 +42,7 @@
                             ?>
                         </span>
                     </a>
+                    <a href="<?php echo BASE_URL; ?>/member/wishlist/index.php" style="color: white; text-decoration: none;">Wishlist</a>
                     <a href="<?php echo BASE_URL; ?>/member/orders/index.php" style="color: white; text-decoration: none;">My Orders</a>
                     <a href="<?php echo BASE_URL; ?>/member/profile/index.php" style="color: white; text-decoration: none;">Profile</a>
                 <?php endif; ?>
@@ -51,6 +52,7 @@
                     <a href="<?php echo BASE_URL; ?>/admin/products/index.php" style="color: white; text-decoration: none;">Manage Products</a>
                     <a href="<?php echo BASE_URL; ?>/admin/orders/order_listing.php" style="color: white; text-decoration: none;">Manage Orders</a>
                     <a href="<?php echo BASE_URL; ?>/admin/members/index.php" style="color: white; text-decoration: none;">Manage Members</a>
+                    <a href="<?php echo BASE_URL; ?>/admin/members/admin_crud.php" style="color: white; text-decoration: none;">Manage Admins</a>
                 <?php endif; ?>
                 
                 <!-- Guest Links -->

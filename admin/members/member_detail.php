@@ -38,7 +38,7 @@ include '../../templates/header.php';
         </td>
     </tr>
     <tr><th>Username</th><td><?= h($user['username']) ?></td></tr>
-    <tr><th>Name</th><td><?= h($user['name'] ?? '-') ?></td></tr>
+    <tr><th>Full Name</th><td><?= h($user['full_name'] ?? '-') ?></td></tr>
     <tr><th>Email</th><td><?= h($user['email']) ?></td></tr>
     <tr><th>Phone</th><td><?= h($user['phone'] ?? '-') ?></td></tr>
     <tr><th>Address</th><td><?= h($user['address'] ?? '-') ?></td></tr>
