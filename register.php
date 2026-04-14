@@ -18,7 +18,6 @@ $address = '';
 $city = '';
 $postal_code = '';
 $country = '';
-$selected_role = 'user';
 
 // Country and City data
 $countries = [
@@ -494,20 +493,6 @@ hr {
                     <input type="file" name="photo" accept="image/*" id="photo-input">
                     <small>Optional: JPG, PNG, GIF, WEBP (No size limit)</small>
                     <img id="photo-preview" class="photo-preview" alt="Preview">
-                </div>
-                
-                <div class="form-group">
-                    <label>Account Type <span class="required">*</span></label>
-                    <div class="role-options">
-                        <label>
-                            <input type="radio" name="role" value="member" <?php echo $selected_role == 'member' ? 'checked' : ''; ?>>
-                            👤 User (Normal Member)
-                        </label>
-                        <label>
-                            <input type="radio" name="role" value="admin" <?php echo $selected_role == 'admin' ? 'checked' : ''; ?>>
-                            👑 Admin (Administrator)
-                        </label>
-                    </div>
                 </div>
                 
                 <button type="submit" class="btn-register">Create Account</button>
