@@ -4,6 +4,58 @@ body, input, button, textarea, select {
 }
 
 /* ================================================================
+   SITE NAV & LAYOUT  (templates/header.php)
+   ================================================================ */
+.site-nav {
+    background: #333;
+    color: #fff;
+    padding: 15px;
+}
+.site-nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.site-nav-logo {
+    color: #fff;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: bold;
+}
+.site-nav-links {
+    display: flex;
+    gap: 20px;
+}
+.site-nav-links a {
+    color: #fff;
+    text-decoration: none;
+}
+.site-nav-user {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.site-nav-user span,
+.site-nav-user a {
+    color: #fff;
+    text-decoration: none;
+}
+.cart-count-badge {
+    background: #ffc107;
+    color: #000;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+.site-main {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 15px;
+}
+
+/* ================================================================
    PROFILE AVATAR
    ================================================================ */
 .profile-avatar {
@@ -1591,6 +1643,17 @@ body, input, button, textarea, select {
         overflow-x: auto;
     }
 }
+
+/* ================================================================
+   MY ORDERS PAGE  (member/orders/index.php)
+   ================================================================ */
+.empty-orders              { text-align: center; padding: 60px 20px; background: #f8f9fa; border-radius: 6px; }
+.empty-orders p            { font-size: 22px; color: #666; margin-bottom: 20px; }
+
+.orders-table              { width: 100%; border-collapse: collapse; font-size: 14px; }
+.orders-table th           { background: #333; color: #fff; padding: 10px 12px; text-align: left; }
+.orders-table td           { padding: 12px; border-bottom: 1px solid #eee; vertical-align: middle; }
+.orders-table tbody tr:hover { background: #fafafa; }
 
 /* ================================================================
    ORDER HISTORY PAGE

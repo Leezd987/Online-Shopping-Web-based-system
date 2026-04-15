@@ -91,30 +91,4 @@ include '../../templates/header.php';
 
 <?php endif; ?>
 
-<style>
-.alert { padding:10px 14px; border-radius:4px; margin-bottom:16px; font-size:14px; }
-.alert-success { background:#d4edda; color:#155724; border:1px solid #c3e6cb; }
-
-.empty-orders { text-align:center; padding:60px 20px; background:#f8f9fa; border-radius:6px; }
-.empty-orders p { font-size:22px; color:#666; margin-bottom:20px; }
-
-.orders-table { width:100%; border-collapse:collapse; font-size:14px; }
-.orders-table th {
-    background:#333; color:#fff;
-    padding:10px 12px; text-align:left;
-}
-.orders-table td { padding:12px; border-bottom:1px solid #eee; vertical-align:middle; }
-.orders-table tbody tr:hover { background:#fafafa; }
-
-.status-badge {
-    display:inline-block; padding:3px 10px;
-    border-radius:12px; font-size:12px; font-weight:600;
-}
-
-.btn { display:inline-block; padding:8px 18px; border:none; border-radius:4px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; transition:opacity .15s; }
-.btn:hover { opacity:.85; }
-.btn-primary { background:#007bff; color:#fff; }
-.btn-sm { padding:5px 12px; font-size:13px; }
-</style>
-
 <?php include '../../templates/footer.php'; ?>

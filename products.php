@@ -118,6 +118,12 @@ include 'templates/header.php';
                     <input type="hidden" name="quantity" value="1">
                     <button type="submit" class="btn-cart">Add to Cart</button>
                 </form>
+
+            <!-- wishlist button -->
+            <a href="<?= BASE_URL ?>member/wishlist/index.php?action=add&product_id=<?= $product['id'] ?>&redirect=products"
+                style="display: inline-block; margin-left: 10px; text-decoration: none; font-size: 20px; color: #ffc107;">
+                ☆
+            </a>
             <?php endif; ?>
         </div>
         <?php endforeach; ?>
