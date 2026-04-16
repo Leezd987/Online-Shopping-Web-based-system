@@ -31,6 +31,14 @@ $current_page = $result['current_page'];
 // Get categories
 $categories = getAllCategories($pdo);
 
+// get user wishlist data (when login in)
+$wishlistIds = [];
+if(isset($_SESSION['user_id'])) {
+    $stmt = $pdo->prepare("SELECT product_id FROM wishlist WHERE user_id = ?");
+    $stmt->execute([$_SESSION['user_id']]);
+    $wishlistIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
+}
+
 include 'templates/header.php';
 ?>
 
@@ -99,6 +107,11 @@ include 'templates/header.php';
 <?php else: ?>
     <div class="product-grid">
         <?php foreach ($products as $product): ?>
+        <?php
+        // wishlist
+        $isInWishlist = in_array($product['id'], $wishlistIds);
+        $starSymbol = $isInWishlist ? '★' : '☆';
+        ?>
         <div class="product-card">
             <?php if ($product['image_url']): ?>
                 <img src="assets/uploads/products/<?php echo $product['image_url']; ?>" 
@@ -120,9 +133,11 @@ include 'templates/header.php';
                 </form>
 
             <!-- wishlist button -->
-            <a href="<?= BASE_URL ?>member/wishlist/index.php?action=add&product_id=<?= $product['id'] ?>&redirect=products"
-                style="display: inline-block; margin-left: 10px; text-decoration: none; font-size: 20px; color: #ffc107;">
-                ☆
+            <a href="javascript:void(0)"
+                class="wishlist-star"
+                data-product-id="<?= $product['id'] ?>"
+                style="display: inline-block; margin-left: 10px; text-decoration: none; font-size: 28px; color: #ffc107;">
+                <?= $starSymbol ?>
             </a>
             <?php endif; ?>
         </div>

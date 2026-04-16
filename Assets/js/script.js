@@ -574,3 +574,37 @@ $(function () {
                 container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
             }
         }
+
+    /* ================================================================
+    10. Wishlist star icon (AJAX add/cancel wishlist)
+    ================================================================ */
+    $(document).off('click', '.wishlist-star').on('click', '.wishlist-star', function(e) {
+        e.preventDefault();
+
+        var star = $(this);
+        var productId = star.data('product-id');
+
+        $.ajax({
+            url: BASE_URL + 'member/wishlist/ajax_add.php',
+            type: 'POST',
+            data: { product_id: productId },
+            dataType: 'json',
+            success: function(response) {
+                if (response.status == 'added') {
+                    star.html('★');
+                    alert('Added to wishlist!');
+                } else if (response.status == 'removed') {
+                    star.html('☆');
+                    alert('Removed from wishlist!');
+                } else if (response.status == 'login') {
+                    alert('Please login first!');
+                    window.location.href = BASE_URL + 'login.php';
+                } else {
+                    alert('Something went wrong.');
+                }
+            },
+            error: function(xhr) {
+                alert('AJAX error.');
+            }
+        });
+    });
