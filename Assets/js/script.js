@@ -346,8 +346,6 @@ $(function () {
             e.preventDefault();
         }
     });
- 
-});
 
     /* ================================================================
        8. PAYMENT PAGE  (member/cart/payment.php)
@@ -516,95 +514,85 @@ $(function () {
  
     } // end payment page guard
 
+
     /* ================================================================
        9. Slider functions  (Index.php)
        ================================================================ */
-        // Slider functionality for homepage // 
-        $(document).ready(function() {
-            let currentSlide = 0;
-            let slideInterval;
-            const slides = $('.slide');
-            const dots = $('.dot');
-            const prevBtn = $('#sliderPrev');
-            const nextBtn = $('#sliderNext');
+    var currentSlide = 0;
+    var slideInterval;
+    var $slides = $('.slide');
+    var $dots   = $('.dot');
 
-            function showSlide(index) {
-                slides.removeClass('active');
-                dots.removeClass('active');
-                
-                if (index < 0) index = slides.length - 1;
-                if (index >= slides.length) index = 0;
-                
-                slides.eq(index).addClass('active');
-                dots.eq(index).addClass('active');
-                currentSlide = index;
-            }
+    function showSlide(index) {
+        $slides.removeClass('active');
+        $dots.removeClass('active');
+        if (index < 0) index = $slides.length - 1;
+        if (index >= $slides.length) index = 0;
+        $slides.eq(index).addClass('active');
+        $dots.eq(index).addClass('active');
+        currentSlide = index;
+    }
 
-            function nextSlide() { showSlide(currentSlide + 1); }
-            function prevSlide() { showSlide(currentSlide - 1); }
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide()  { showSlide(currentSlide - 1); }
 
-            if (nextBtn.length) nextBtn.on('click', nextSlide);
-            if (prevBtn.length) prevBtn.on('click', prevSlide);
-            
-            dots.on('click', function() {
-                showSlide($(this).data('slide'));
-            });
+    var $prevBtn = $('#sliderPrev');
+    var $nextBtn = $('#sliderNext');
+    if ($nextBtn.length) $nextBtn.on('click', nextSlide);
+    if ($prevBtn.length) $prevBtn.on('click', prevSlide);
 
-            // Auto-advance slides every 5 seconds
-            if (slides.length > 0) {
-                slideInterval = setInterval(nextSlide, 5000);
-                
-                // Pause on hover
-                $('.slider-container').on('mouseenter', function() {
-                    clearInterval(slideInterval);
-                }).on('mouseleave', function() {
-                    slideInterval = setInterval(nextSlide, 5000);
-                });
-            }
-        });
-        // Product slider navigation
-        function slideProducts(direction, btn) {
-            const wrapper = btn.closest('.slider-wrapper');
-            const container = wrapper.querySelector('.product-slider-container');
-            const scrollAmount = 300;
-            
-            if (direction === -1) {
-                container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-            } else {
-                container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-            }
-        }
+    $dots.on('click', function () { showSlide($(this).data('slide')); });
+
+    if ($slides.length > 0) {
+        slideInterval = setInterval(nextSlide, 5000);
+        $('.slider-container')
+            .on('mouseenter', function () { clearInterval(slideInterval); })
+            .on('mouseleave', function () { slideInterval = setInterval(nextSlide, 5000); });
+    }
 
     /* ================================================================
-    10. Wishlist star icon (AJAX add/cancel wishlist)
-    ================================================================ */
-    $(document).off('click', '.wishlist-star').on('click', '.wishlist-star', function(e) {
+       10. Wishlist star icon (AJAX add/cancel wishlist)
+       ================================================================ */
+    $(document).off('click', '.wishlist-star').on('click', '.wishlist-star', function (e) {
         e.preventDefault();
 
-        var star = $(this);
-        var productId = star.data('product-id');
+        var $star     = $(this);
+        var productId = $star.data('product-id');
 
         $.ajax({
-            url: BASE_URL + 'member/wishlist/ajax_add.php',
-            type: 'POST',
-            data: { product_id: productId },
+            url:      BASE_URL + 'member/wishlist/ajax_add.php',
+            type:     'POST',
+            data:     { product_id: productId },
             dataType: 'json',
-            success: function(response) {
-                if (response.status == 'added') {
-                    star.html('★');
+            success: function (response) {
+                if (response.status === 'added') {
+                    $star.html('★');
                     alert('Added to wishlist!');
-                } else if (response.status == 'removed') {
-                    star.html('☆');
+                } else if (response.status === 'removed') {
+                    $star.html('☆');
                     alert('Removed from wishlist!');
-                } else if (response.status == 'login') {
+                } else if (response.status === 'login') {
                     alert('Please login first!');
                     window.location.href = BASE_URL + 'login.php';
                 } else {
                     alert('Something went wrong.');
                 }
             },
-            error: function(xhr) {
+            error: function () {
                 alert('AJAX error.');
             }
         });
     });
+
+});
+
+/* ================================================================
+   GLOBAL: Product slider navigation
+   Called via onclick="slideProducts(...)" in PHP templates.
+   Must remain outside $(function(){}) to be globally accessible.
+   ================================================================ */
+function slideProducts(direction, btn) {
+    var wrapper   = btn.closest('.slider-wrapper');
+    var container = wrapper.querySelector('.product-slider-container');
+    container.scrollBy({ left: direction * 300, behavior: 'smooth' });
+}
