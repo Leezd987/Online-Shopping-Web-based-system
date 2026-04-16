@@ -62,7 +62,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <label>Category:</label>
             <select name="category_id" class="form-control" required>
                 <option value="">Select Category</option>
-                <?php foreach ($categories as $category): ?>
+                <?php 
+                $categories = $pdo->query("SELECT * FROM category ORDER BY name")->fetchAll();
+                foreach ($categories as $category): ?>
                     <option value="<?php echo $category['id']; ?>">
                         <?php echo htmlspecialchars($category['name']); ?>
                     </option>
