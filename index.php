@@ -117,7 +117,7 @@ include 'templates/header.php';
         <div class="benefit-card">
             <div class="benefit-icon">🚚</div>
             <h4>Free Shipping</h4>
-            <p>On orders over RM500</p>
+            <p>On All orders </p>
         </div>
         <div class="benefit-card">
             <div class="benefit-icon">🛡️</div>

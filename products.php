@@ -68,13 +68,13 @@ include 'templates/header.php';
         
         <div class="price-field">
             <label>Min Price (RM):</label>
-            <input type="number" name="min_price" placeholder="0" step="100"
+            <input type="number" name="min_price" placeholder="0" step="100"  min="0"
                    value="<?php echo htmlspecialchars($min_price); ?>" class="form-control">
         </div>
         
         <div class="price-field">
             <label>Max Price (RM):</label>
-            <input type="number" name="max_price" placeholder="5000" step="100"
+            <input type="number" name="max_price" placeholder="5000" step="100"  min="0"
                    value="<?php echo htmlspecialchars($max_price); ?>" class="form-control">
         </div>
         
