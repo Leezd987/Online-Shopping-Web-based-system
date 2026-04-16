@@ -57,6 +57,7 @@
                     <a href="<?php echo BASE_URL; ?>/admin/products/index.php" style="color: white; text-decoration: none;">Manage Products</a>
                     <a href="<?php echo BASE_URL; ?>/admin/orders/order_listing.php" style="color: white; text-decoration: none;">Manage Orders</a>
                     <a href="<?php echo BASE_URL; ?>/admin/members/index.php" style="color: white; text-decoration: none;">Manage Users</a>
+                     <a href="<?php echo BASE_URL; ?>/admin/profile/index.php">My Profile</a>
                 <?php endif; ?>
 
                 <!-- Guest Links -->

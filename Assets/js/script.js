@@ -608,3 +608,25 @@ $(function () {
             }
         });
     });
+
+    /* ================================================================
+   Confirm dialog for block/unblock/delete
+   ================================================================ */
+    $(document).on('click', '.confirm-btn', function(e) {
+        e.preventDefault();
+        var msg = $(this).data('confirm');
+        if (confirm(msg)) {
+            window.location.href = $(this).attr('href');
+        }
+    });
+
+    /* ================================================================
+   Update photo (admin side)
+   ================================================================ */
+    $(document).on('click', '.confirm-delete', function(e) {
+        e.preventDefault();
+        var msg = $(this).data('confirm');
+        if (confirm(msg)) {
+            window.location.href = $(this).attr('href');
+        }
+    });
