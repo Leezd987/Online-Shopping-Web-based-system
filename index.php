@@ -2,6 +2,7 @@
 require_once 'includes/config.php';
 require_once 'includes/auth.php';
 
+
 // Get featured products
 $stmt = $pdo->prepare("SELECT p.*, c.name as category_name 
                        FROM product p 
@@ -20,15 +21,6 @@ $slides = $pdo->query("SELECT s.*, p.name as product_name, p.price, p.image_url 
 
 include 'templates/header.php';
 ?>
-
-<!-- ===== NEW: WELCOME SECTION (always visible) ===== -->
-<div class="welcome-section">
-    <div class="welcome-content">
-        <h1>Welcome to MyElectronics</h1>
-        <p>Your one-stop shop for premium electronics</p>
-        <a href="products.php" class="btn btn-primary btn-lg">Shop Now →</a>
-    </div>
-</div>
 
 <!-- ===== PRODUCT SLIDER (only shows if slides exist) ===== -->
 <?php if (!empty($slides)): ?>
@@ -70,7 +62,20 @@ include 'templates/header.php';
     </div>
 </div>
 <?php endif; ?>
-
+<!-- Background Video Section -->
+<div class="video-background-section">
+    <div class="video-overlay"></div>
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="assets/videos/promo.mp4" type="video/mp4">
+        Your browser does not support HTML5 video.
+    </video>
+    <div class="video-content">
+        <h2>Newest Edge in Technology</h2>
+        <p></p>
+        <p>DualSense Edge Controller</p>
+        <a href="product-detail.php?id=29" class="btn btn-primary btn-lg">Shop Now</a>
+    </div>
+</div>
 <!-- Categories Section -->
 <div class="categories-section">
     <h2 class="section-title">Shop by Category</h2>

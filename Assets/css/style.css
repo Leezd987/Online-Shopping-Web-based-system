@@ -1,6 +1,8 @@
 body, input, button, textarea, select {
     font-family: "Times New Roman", Times, serif;
     font-size: 16px;
+    margin: 0;
+    padding: 0;
 }
 
 /* ================================================================
@@ -53,6 +55,7 @@ body, input, button, textarea, select {
     max-width: 1200px;
     margin: 20px auto;
     padding: 0 15px;
+    
 }
 
 /* ================================================================
@@ -554,10 +557,13 @@ body, input, button, textarea, select {
 }
 
 .product-card img {
-    width: 100%;
+     width: 50%;
+    max-width: 200px;
     height: 200px;
     object-fit: cover;
     border-radius: 5px;
+    margin: 0 auto;
+    display: block;
 }
 
 .product-card h3 {
@@ -993,52 +999,18 @@ body, input, button, textarea, select {
         font-size: 13px;
     }
 }
-/* ================================================================
-   HOMEPAGE STYLES (index.php)
-   ================================================================ */
-/* Welcome Section */
-.welcome-section {
-    text-align: center;
-    padding: 60px 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 15px;
-    margin-bottom: 40px;
-    color: white;
-}
 
-.welcome-content h1 {
-    font-size: 48px;
-    margin-bottom: 15px;
-}
-
-.welcome-content p {
-    font-size: 20px;
-    margin-bottom: 25px;
-    opacity: 0.9;
-}
-
-@media (max-width: 768px) {
-    .welcome-section {
-        padding: 40px 20px;
-    }
-    .welcome-content h1 {
-        font-size: 32px;
-    }
-    .welcome-content p {
-        font-size: 16px;
-    }
-}
 /* ================================================================
    HERO SLIDER WITH PRODUCTS (index.php)
    ================================================================ */
 .hero-slider {
-    margin: 10px -15px 40px -15px;
+    margin: -20px -150px 80px -150px;
     position: relative;
 }
 
 .slider-container {
     position: relative;
-    height: 550px;
+    height: 620px;
     overflow: hidden;
     padding-top: 20px;
 }
@@ -1051,14 +1023,15 @@ body, input, button, textarea, select {
     height: 100%;
     opacity: 0;
     transition: opacity 0.5s ease;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    background: linear-gradient(135deg, #021b48 0%, #2f97b1ef 100%);
 }
 
 .slide.active {
-    opacity: 1;
+    opacity: 1; 
 }
 
 .slide-product {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1067,6 +1040,7 @@ body, input, button, textarea, select {
     margin: 0 auto;
     padding: 0 50px;
     gap: 50px;
+    z-index: 2;
 }
 
 .slide-product-img {
@@ -1074,7 +1048,28 @@ body, input, button, textarea, select {
     max-height: 400px;
     object-fit: contain;
     filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
-    animation: float 3s ease-in-out infinite;
+    animation: slideInRight 0.8s ease-out;
+}
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 @keyframes float {
@@ -1085,6 +1080,7 @@ body, input, button, textarea, select {
 .slide-product-info {
     width: 50%;
     color: white;
+    animation: slideInLeft 0.8s ease-out;
 }
 
 .slide-product-info h2 {
@@ -1453,7 +1449,76 @@ body, input, button, textarea, select {
         max-width: 150px;
     }
 } 
+/* ================================================================
+   BACKGROUND VIDEO SECTION (index.php)
+   ================================================================ */
+.video-background-section {
+    position: relative;
+    width: 100vw;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    min-height: 890px;  /* Use min-height instead of height */
+    overflow: hidden;
+    margin-top: -80px;
+    margin-bottom: 20px;
+}
 
+.bg-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    z-index: 1;
+}
+
+.video-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 2;
+}
+
+.video-content {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    color: white;
+    padding: 150px 20px;
+}
+
+.video-content h2 {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.video-content p {
+    font-size: 20px;
+    margin-bottom: 25px;
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+    .video-background-section {
+        height: 350px;
+    }
+    .video-content {
+        padding: 100px 20px;
+    }
+    .video-content h2 {
+        font-size: 28px;
+    }
+    .video-content p {
+        font-size: 16px;
+    }
+}
 /* ===== ORDER DETAIL PAGE ===== */
 .detail-container {
     max-width: 1000px;
