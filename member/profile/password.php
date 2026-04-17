@@ -48,7 +48,7 @@ include '../../templates/header.php';
  
 <div class="breadcrumb">
     <a href="<?php echo BASE_URL; ?>index.php">Home</a> &rsaquo;
-    <a href="index.php">My Profile</a> &rsaquo; Change Password
+    <a href="index.php">Profile</a> &rsaquo; Change Password
 </div>
  
 <h1 class="page-title">Change Password</h1>

@@ -12,7 +12,7 @@ $user = $stmt->fetch();
 include '../../templates/header.php';
 ?>
  
-<h1 class="page-title">My Profile</h1>
+<h1 class="page-title">Profile</h1>
  
 <?php showFlash('success'); showFlash('error'); ?>
  
