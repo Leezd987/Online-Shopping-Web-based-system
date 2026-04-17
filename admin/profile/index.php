@@ -12,7 +12,7 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
 include '../../templates/header.php';
 ?>
 
-<h1 class="page-title">My Profile</h1>
+<h1 class="page-title">Profile</h1>
 
 <?php if (get('message')): ?>
     <div class="alert alert-success"><?= h(get('message')) ?></div>

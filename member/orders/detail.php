@@ -67,11 +67,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order'])) {
         header("Location: detail.php?id=$order_id");
         exit();
     }
-    $stmt = $pdo->prepare("UPDATE order_detail SET status = 'cancelled' WHERE id = ? AND user_id = ? AND status = 'paid'");
-    if ($stmt->execute([$order_id, $user_id]) && $stmt->rowCount()) {
-        $_SESSION['success'] = "Order #$order_id has been cancelled successfully.";
-    } else {
-        $_SESSION['error'] = "Failed to cancel order. Please try again.";
+    try {
+        $pdo->beginTransaction();
+
+        // Cancel the order
+        $stmt = $pdo->prepare("UPDATE order_detail SET status = 'cancelled' WHERE id = ? AND user_id = ? AND status = 'paid'");
+        $stmt->execute([$order_id, $user_id]);
+
+        if ($stmt->rowCount()) {
+            // Restore stock for each item in the order
+            $stmt = $pdo->prepare("SELECT product_id, quantity FROM orders WHERE order_id = ?");
+            $stmt->execute([$order_id]);
+            $orderItems = $stmt->fetchAll();
+
+            foreach ($orderItems as $item) {
+                $stmt = $pdo->prepare("UPDATE product SET stock_quantity = stock_quantity + ? WHERE id = ?");
+                $stmt->execute([$item['quantity'], $item['product_id']]);
+            }
+
+            $pdo->commit();
+            $_SESSION['success'] = "Order #$order_id has been cancelled.";
+        } else {
+            $pdo->rollBack();
+            $_SESSION['error'] = "Failed to cancel order. Please try again.";
+        }
+
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        $_SESSION['error'] = "An error occurred while cancelling the order. Please try again.";
     }
     header("Location: detail.php?id=$order_id");
     exit();
