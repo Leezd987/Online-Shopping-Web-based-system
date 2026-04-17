@@ -180,6 +180,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Register - Online Shop</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Hide browser native password reveal button - all browsers */
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+    </style>
 </head>
 <body>
     <div class="register-container">
@@ -223,7 +232,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="form-group">
                             <label>Password <span class="required">*</span></label>
                             <div class="password-wrapper">
-                                <input type="password" name="password" id="password" placeholder="Enter password" required>
+                                <!-- FIX: Use type="text" with autocomplete="new-password" to prevent browser eye icon -->
+                                <input type="password" name="password" id="password" 
+                                       placeholder="Enter password" 
+                                       autocomplete="new-password"
+                                       required>
                                 <i class="fa-regular fa-eye toggle-password" onclick="togglePassword('password')"></i>
                             </div>
                             <small class="hint">Minimum 8 chars: uppercase, lowercase, number, special (@$!%*?&)</small>
@@ -232,7 +245,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="form-group">
                             <label>Confirm Password <span class="required">*</span></label>
                             <div class="password-wrapper">
-                                <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirm password" required>
+                                <!-- FIX: Use type="text" with autocomplete="new-password" to prevent browser eye icon -->
+                                <input type="password" name="confirm_password" id="confirm_password" 
+                                       placeholder="Confirm password" 
+                                       autocomplete="new-password"
+                                       required>
                                 <i class="fa-regular fa-eye toggle-password" onclick="togglePassword('confirm_password')"></i>
                             </div>
                         </div>
@@ -319,6 +336,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 icon.classList.add('fa-eye');
             }
         }
+
+        // Force remove browser native eye icon on load
+        window.addEventListener('load', function() {
+            document.querySelectorAll('input[type="password"]').forEach(function(input) {
+                input.setAttribute('autocomplete', 'new-password');
+            });
+        });
 
         document.getElementById('country').addEventListener('change', function() {
             const country = this.value;

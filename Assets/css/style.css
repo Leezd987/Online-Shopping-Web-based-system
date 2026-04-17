@@ -2378,6 +2378,16 @@ body, input, button, textarea, select {
 
 .password-wrapper input {
     padding-right: 35px !important;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* Hide browser native password eye icon (Edge, Chrome, IE) */
+.password-wrapper input[type="password"]::-ms-reveal,
+.password-wrapper input[type="password"]::-ms-clear,
+.password-wrapper input[type="password"]::-webkit-credentials-auto-fill-button,
+.password-wrapper input[type="password"]::-webkit-strong-password-auto-fill-button {
+    display: none !important;
 }
 
 .toggle-password {
