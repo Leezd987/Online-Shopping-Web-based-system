@@ -151,20 +151,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     
-    // Insert user (role is always 'member')
-    if (empty($errors)) {
-        $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+// Insert user (role is always 'member')
+if (empty($errors)) {
+    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+    
+    $stmt = $pdo->prepare("INSERT INTO user (username, full_name, email, password_hash, photo_url, phone, address, city, postal_code, country, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'member', 'inactive', NOW())");
+    
+    if ($stmt->execute([$username, $full_name, $email, $hashed_password, $photo_filename, $phone, $address, $city, $postal_code, $country])) {
+        $user_id = $pdo->lastInsertId();
         
-        $stmt = $pdo->prepare("INSERT INTO user (username, full_name, email, password_hash, photo_url, phone, address, city, postal_code, country, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'member', 'active', NOW())");
+        // Generate verification token
+        $token = bin2hex(random_bytes(32));
+        $expires_at = date('Y-m-d H:i:s', strtotime('+24 hours'));
         
-        if ($stmt->execute([$username, $full_name, $email, $hashed_password, $photo_filename, $phone, $address, $city, $postal_code, $country])) {
-            $success = "Registration successful! You can now login.";
-            $username = $full_name = $email = $phone = $address = $city = $postal_code = $country = '';
-            $_POST = array();
-        } else {
-            $errors[] = "Registration failed. Please try again.";
-        }
+        $verifyStmt = $pdo->prepare("INSERT INTO email_verifications (user_id, token, expires_at) VALUES (?, ?, ?)");
+        $verifyStmt->execute([$user_id, $token, $expires_at]);
+        
+        $verify_link = "http://" . $_SERVER['HTTP_HOST'] . "/ONLINE-SHOP/verify.php?token=" . $token;
+        
+        $success = "Registration successful! <br><br>
+                    Please verify your email by clicking the link below:<br>
+                    <a href='$verify_link' target='_blank'>$verify_link</a><br><br>
+                    <strong>Note:</strong> You cannot login until you verify your email. The link expires in 24 hours.";
+        
+        $username = $full_name = $email = $phone = $address = $city = $postal_code = $country = '';
+        $_POST = array();
+    } else {
+        $errors[] = "Registration failed. Please try again.";
     }
+}
     
     if (!empty($errors)) {
         $error = implode('<br>', $errors);

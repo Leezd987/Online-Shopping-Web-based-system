@@ -56,11 +56,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $pdo->prepare("SELECT * FROM user WHERE username = ? OR email = ?");
             $stmt->execute([$username, $username]);
             $user = $stmt->fetch();
-            
             if ($user && password_verify($password, $user['password_hash'])) {
                 if ($user['status'] === 'inactive') {
-                    $error = 'Your account has been blocked. Please contact support.';
-                } else {
+                    $error = 'Please verify your email before logging in. Check your email for the verification link.';
+                    } else if ($user['status'] === 'blocked') {
+                        $error = 'Your account has been blocked. Please contact support.';
+                        } else {
+        
                     $clear_attempts = $pdo->prepare("DELETE FROM login_attempts WHERE email = ?");
                     $clear_attempts->execute([$user['email']]);
                     
