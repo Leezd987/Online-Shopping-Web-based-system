@@ -19,7 +19,6 @@ function isLoggedIn() {
     if(isset($_SESSION['user_id'])){
         return true;
     }
-}
 
     // Check if remember me cookie exists
     if (isset($_COOKIE['remember_token'])) {
@@ -39,9 +38,9 @@ function isLoggedIn() {
             return true;
         }
     }
-    // <=== END OF ADDED BLOCK
     
     return false;
+}
 
 /**
  * Check if user is admin

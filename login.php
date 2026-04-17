@@ -3,6 +3,27 @@ require_once 'includes/config.php';
 require_once 'includes/auth.php';
 require_once 'includes/base.php';
 
+// If already properly logged in via session, redirect away
+if (isLoggedIn()) {
+    header('Location: index.php');
+    exit();
+}
+
+// Prevent remember_token from auto-logging in on the login page
+// If user manually visits login.php, clear the cookie and token
+if (isset($_COOKIE['remember_token'])) {
+    $token = $_COOKIE['remember_token'];
+    // Clear cookie
+    setcookie('remember_token', '', time() - 3600, '/');
+    // Clear token from database
+    $clearToken = $pdo->prepare("UPDATE user SET remember_token = NULL WHERE remember_token = ?");
+    $clearToken->execute([$token]);
+    // Destroy session so base.php auto-login doesn't fire
+    session_unset();
+    session_destroy();
+    session_start();
+}
+
 $error = '';
 $username = '';
 $block_message = '';
@@ -129,8 +150,12 @@ include 'templates/header.php';
                 
                 <div class="form-group">
                     <label>Password <span class="required">*</span></label>
-                    <input type="password" name="password" class="form-control" 
-                           placeholder="Enter your password" required>
+                    <div class="password-wrapper">
+                        <input type="password" name="password" id="login_password" 
+                               class="form-control" placeholder="Enter your password" 
+                               autocomplete="current-password" required>
+                        <i class="fa-regular fa-eye toggle-password" onclick="togglePassword('login_password')"></i>
+                    </div>
                 </div>
                 
                 <div class="checkbox-group">
@@ -150,5 +175,21 @@ include 'templates/header.php';
         </div>
     </div>
 </div>
+
+<script>
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const icon = field.nextElementSibling;
+        if (field.type === "password") {
+            field.type = "text";
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            field.type = "password";
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
 
 <?php include 'templates/footer.php'; ?>
