@@ -11,10 +11,10 @@ if (empty($token)) {
     exit();
 }
 
-// 删除过期 token
+// delete expiry token
 $pdo->prepare("DELETE FROM password_resets WHERE expires_at < NOW()")->execute();
 
-// 查找 token
+// search token
 $stmt = $pdo->prepare("SELECT * FROM password_resets WHERE token = ?");
 $stmt->execute([$token]);
 $reset = $stmt->fetch();
@@ -32,12 +32,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $reset) {
     } elseif ($password !== $confirm) {
         $error = "Passwords do not match";
     } else {
-        // 更新密码
+        // update password
         $hashed = password_hash($password, PASSWORD_DEFAULT);
         $stmt = $pdo->prepare("UPDATE user SET password_hash = ? WHERE email = ?");
         $stmt->execute([$hashed, $reset['email']]);
         
-        // 删除已使用的 token
+        // delete token already use
         $pdo->prepare("DELETE FROM password_resets WHERE token = ?")->execute([$token]);
         
         $success = "Password reset successfully! You can now login.";
