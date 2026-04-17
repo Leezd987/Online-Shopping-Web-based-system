@@ -137,7 +137,7 @@ include 'templates/header.php';
                     <label>
                         <input type="checkbox" name="remember"> Remember Me
                     </label>
-                    <a href="password-reset.php" class="forgot-link">Forgot Password?</a>
+                    <a href="member/reset.php" class="forgot-link">Forgot Password?</a>
                 </div>
                 
                 <button type="submit" class="btn-login">Login</button>
