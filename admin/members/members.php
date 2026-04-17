@@ -9,14 +9,14 @@ requireAdmin();
 $activeTab = get('tab', 'member');
 $search = get('search', '');
 
-// get the number of members
+// Get the number of members
 $stmt = $pdo->query("SELECT COUNT(*) FROM user WHERE role = 'member'");
 $memberCount = $stmt->fetchColumn();
 
 $stmt = $pdo->query("SELECT COUNT(*) FROM user WHERE role = 'admin'");
 $adminCount = $stmt->fetchColumn();
 
-// get member list
+// Get member list
 if ($activeTab == 'member') {
     $sql = "SELECT * FROM user WHERE role = 'member'";
 } else {
@@ -29,40 +29,39 @@ if (!empty($search)) {
 
 $users = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
-// import header
+// Import header
 include '../../templates/header.php';
 ?>
 
 <h1>Member Management</h1>
 
-<div style="margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
+<!-- Tabs -->
+<div class="members-tabs">
     <a href="?tab=member<?= !empty($search) ? '&search=' . urlencode($search) : '' ?>" 
-       style="display: inline-block; padding: 10px 20px; text-decoration: none; border-radius: 5px 5px 0 0; 
-              <?= $activeTab == 'member' ? 'background: #007bff; color: white;' : 'background: #f1f1f1; color: #333;' ?>">
+        class="tab-link <?= $activeTab == 'member' ? 'tab-active' : '' ?>">
         👥 Members (<?= $memberCount ?>)
     </a>
     <a href="?tab=admins<?= !empty($search) ? '&search=' . urlencode($search) : '' ?>" 
-       style="display: inline-block; padding: 10px 20px; text-decoration: none; border-radius: 5px 5px 0 0; 
-              <?= $activeTab == 'admins' ? 'background: #007bff; color: white;' : 'background: #f1f1f1; color: #333;' ?>">
+            class="tab link <?= $activeTab == 'admins' ? 'tab-active' : '' ?>">
         👑 Admins (<?= $adminCount ?>)
     </a>
 </div>
 
-<form method="GET" action="" style="margin-bottom: 20px;">
+<!-- Search -->
+<form method="GET" action="" class="search-form">
     <input type="hidden" name="tab" value="<?= h($activeTab) ?>">
-    <div style="display: flex; gap: 10px; align-items: center;">
+    <div class="search-wrapper">
         <input type="text" name="search" placeholder="🔍 Search by ID, Username, Email or Name..." 
-               value="<?= h($search) ?>" 
-               style="flex: 1; padding: 12px 15px; border: 1px solid #ddd; border-radius: 25px; font-size: 14px; outline: none;">
-        <button type="submit" style="padding: 12px 24px; background: #007bff; color: white; border: none; border-radius: 25px; cursor: pointer;">Search</button>
+               value="<?= h($search) ?>" class="search input">
+        <button type="submit" class="search-btn">Search</button>
         <?php if (!empty($search)): ?>
-            <a href="?tab=<?= h($activeTab) ?>" style="padding: 12px 24px; background: #6c757d; color: white; text-decoration: none; border-radius: 25px;">Reset</a>
+            <a href="?tab=<?= h($activeTab) ?>" class="reset-btn">Reset</a>
         <?php endif; ?>
     </div>
 </form>
 
-
-<table border="1" cellpadding="10">
+<!-- User table -->
+<table class="members-table">
     <thread>
         <tr>
             <th>ID</th>
@@ -81,17 +80,23 @@ include '../../templates/header.php';
             <td><?=  h($user['id']) ?></td>
             <td>
                 <?php if (!empty($user['photo_url'])): ?>
-                    <img src="<?=  BASE_URL . 'assets/uploads/profiles/' . h($user['photo_url']) ?>" width="50" height="50">
+                    <img src="<?=  BASE_URL . 'assets/uploads/profiles/' . h($user['photo_url']) ?>" class="avatar-img">
                 <?php else: ?>
-                    📷
+                    <span class="avatar-placeholder">📷</span>
                 <?php endif; ?>
             </td>
             <td><?= h($user['username']) ?></td> 
             <td><?= h($user['full_name'] ?? '-') ?></td>
             <td><?= h($user['email']) ?></td>
             <td><?= h($user['phone'] ?? '-') ?></td>
-            <td><?= h($user['status'] ?? 'active') ?></td>
-            <td><a href="member_detail.php?id=<?= $user['id'] ?>" style="display: inline-block; padding: 4px 10px; background: #007bff; color: white; text-decoration: none; border-radius: 3px; font-size: 12px;">View</a></td>
+            <td>
+                <span class="status-badge <?= ($user['status'] ?? 'active') == 'active' ? 'status-active' : 'status-inactive' ?>">                
+                    <?= h($user['status'] ?? 'active') ?>
+                </span>
+            </td>
+            <td>
+                <a href="member_detail.php?id=<?= $user['id'] ?>" class="view-btn">View</a>
+            </td>
         </tr>
         <?php endforeach; ?>
     </tbody>

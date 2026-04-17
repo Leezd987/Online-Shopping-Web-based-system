@@ -600,7 +600,7 @@ $(function () {
    ================================================================ */
     $(document).on('click', '.confirm-delete', function(e) {
         e.preventDefault();
-        var msg = $(this).data('confirm');
+        var msg = $(this).data('confirm') || 'Are you sure?';
         if (confirm(msg)) {
             window.location.href = $(this).attr('href');
         }

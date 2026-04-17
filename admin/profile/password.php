@@ -53,7 +53,7 @@ include '../../templates/header.php';
         <p class="text-muted">Minimum 8 characters — must include uppercase, lowercase, a number, and a special character (@$!%*?&).</p>
     </div>
 
-    <div style="flex:1;">
+    <div class="profile-content">
         <div class="card">
             <h3>Update Your Password</h3>
 
@@ -75,7 +75,7 @@ include '../../templates/header.php';
                     <div id="pw-match" class="pw-match-hint"></div>
                 </div>
 
-                <div style="display:flex; gap:12px; margin-top:8px;">
+                <div class="form-actions-pw">
                     <button type="submit" class="btn btn-primary">Change Password</button>
                     <a href="index.php" class="btn btn-secondary">Cancel</a>
                 </div>

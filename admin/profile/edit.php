@@ -112,7 +112,7 @@ include '../../templates/header.php';
                     </div>
                 </div>
 
-                <div style="display:flex; gap:12px; margin-top:10px;">
+                <div class="form-actions">
                     <button type="submit" class="btn btn-primary">Save Changes</button>
                     <a href="index.php" class="btn btn-secondary">Cancel</a>
                 </div>

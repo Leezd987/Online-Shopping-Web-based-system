@@ -135,8 +135,7 @@ include 'templates/header.php';
             <!-- wishlist button -->
             <a href="javascript:void(0)"
                 class="wishlist-star"
-                data-product-id="<?= $product['id'] ?>"
-                style="display: inline-block; margin-left: 10px; text-decoration: none; font-size: 28px; color: #ffc107;">
+                data-product-id="<?= $product['id'] ?>">
                 <?= $starSymbol ?>
             </a>
             <?php endif; ?>

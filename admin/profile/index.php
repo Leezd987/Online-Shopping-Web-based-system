@@ -40,7 +40,7 @@ include '../../templates/header.php';
         <a href="update_photo.php" class="btn btn-secondary btn-sm">Update Photo</a>
     </div>
 
-    <div style="flex:1;">
+    <div class="profile-content">
         <div class="card">
             <h3>Account Information</h3>
             <table class="data-table">

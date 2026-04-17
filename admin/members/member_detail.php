@@ -7,7 +7,7 @@ requireAdmin();
 
 $id = get('id', 0);
 
-// get member info
+// Get member info
 $stmt = $pdo->prepare("SELECT * FROM user WHERE id = ?");
 $stmt->execute([$id]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -18,22 +18,22 @@ if (!$user) {
 
 $backTab = get('tab', 'member');
 
-// include header
+// Include header
 include '../../templates/header.php';
 ?>
 
 <h1>User Details</h1>
 <a href="members.php?tab=<?= h($backTab) ?>">← Back to List</a>
 
-<table border="1" cellpadding="10">
+<table class="detail-table">
     <tr><th>ID</th><td><?= h($user['id']) ?></td></tr>
     <tr>
         <th>Photo</th>
         <td>
             <?php if (!empty($user['photo_url'])): ?>
-                <img src="<?= BASE_URL . 'assets/uploads/profiles/' . h($user['photo_url']) ?>" width="150">
+                <img src="<?= BASE_URL . 'assets/uploads/profiles/' . h($user['photo_url']) ?>" class="detail-avatar">
             <?php else: ?>
-                No photo
+                <div class="detail-avatar-placeholder">No photo</div>
             <?php endif; ?>
         </td>
     </tr>

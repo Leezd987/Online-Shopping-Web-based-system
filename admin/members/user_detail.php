@@ -20,17 +20,17 @@ include '../../templates/header.php';
 ?>
 
 <h1>User Details</h1>
-<a href="index.php?tab=<?= h($backTab) ?>" style="display: inline-block; margin-bottom: 20px; padding: 8px 16px; background: #007bff; color: #ffffff; text-decoration: none; border-radius: 5px;">← Back to List</a>
+<a href="index.php?tab=<?= h($backTab) ?>" class="back-btn">← Back to List</a>
 
-<table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
-     <tr><th style="width: 150px;">ID</th><td><?= h($user['id']) ?></td>
+<table class="detail-table">
+     <tr><th>ID</th><td><?= h($user['id']) ?></td>
     </tr>
     <tr><th>Profile Photo</th>
         <td>
             <?php if (!empty($user['photo_url'])): ?>
-                <img src="<?= BASE_URL . 'assets/uploads/profiles/' . h($user['photo_url']) ?>" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover;">
+                <img src="<?= BASE_URL . 'assets/uploads/profiles/' . h($user['photo_url']) ?>" class="detail-avatar">
             <?php else: ?>
-                <div style="width: 150px; height: 150px; border-radius: 50%; background: #ccc; display: flex; align-items: center; justify-content: center;">
+                <div class="detail-avatar-placeholder">
                     <?= strtoupper(substr($user['full_name'] ?? $user['username'], 0, 1)) ?>
                 </div>
             <?php endif; ?>
@@ -46,22 +46,18 @@ include '../../templates/header.php';
     <tr><th>Role</th><td><?= h($user['role']) ?></td></tr>
     <tr><th>Status</th>
         <td>
-            <span style="padding: 3px 8px; border-radius: 3px; <?= ($user['status'] ?? 'active') == 'active' ? 'background: #28a745; color: white;' : 'background: #dc3545; color: white;' ?>">
+            <span class="status-badge <?= ($user['status'] ?? 'active') == 'active' ? 'status-active' : 'status-inactive' ?>">
                 <?= h($user['status'] ?? 'active') ?>
             </span>
             <?php if ($user['id'] != $_SESSION['user_id']): ?>
                 <?php if ($user['status'] == 'active'): ?>
                     <a href="user_toggle_status.php?id=<?= $user['id'] ?>&tab=<?= h($backTab) ?>" 
-                    onclick="return confirm('Block this user?')"
-                    style="display: inline-block; padding: 4px 10px; background: #ffc107; color: #000; text-decoration: none; border-radius: 3px; font-size: 12px; margin-left: 10px;">
-                        Block User
-                    </a>
+                        class="block-btn confirm-btn"
+                        data-confirm="Block this user? They will not be able to login.">Block User</a>
                 <?php else: ?>
                     <a href="user_toggle_status.php?id=<?= $user['id'] ?>&tab=<?= h($backTab) ?>" 
-                    onclick="return confirm('Unblock this user?')"
-                    style="display: inline-block; padding: 4px 10px; background: #28a745; color: white; text-decoration: none; border-radius: 3px; font-size: 12px; margin-left: 10px;">
-                        Unblock User
-                    </a>
+                        class="unblock-btn confirm-btn"
+                        data-confirm="Unblock this user? They will be able to login again.">Unblock User</a>
                 <?php endif; ?>
             <?php endif; ?>
         </td>

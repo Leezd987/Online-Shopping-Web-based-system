@@ -49,6 +49,16 @@ if (!$product) {
     exit();
 }
 
+
+// Check if user has already add the product into wishlist
+$isInWishlist = false;
+if (isset($_SESSION['user_id'])) {
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM wishlist WHERE user_id = ? AND product_id = ?");
+    $stmt->execute([$_SESSION['user_id'], $product['id']]);
+    $isInWishlist = $stmt->fetchColumn() > 0;
+}
+$starSymbol = $isInWishlist ? '★' : '☆';
+
 // Get related products
 $stmt = $pdo->prepare("SELECT * FROM product 
                        WHERE category_id = ? AND id != ? 
@@ -122,6 +132,11 @@ include 'templates/header.php';
                                 style="background: #28a745; color: white; padding: 10px 30px; border: none; border-radius: 3px; cursor: pointer; font-size: 16px;">
                             Add to Cart
                         </button>
+
+                        <!-- Wishlist star icon -->
+                        <span class="wishlist-star" data-product-id="<?= $product['id'] ?>">
+                            <?= $starSymbol ?>
+                        </span>
                     </div>
                     <div id="ajax-cart-message" style="margin-top: 10px; display: none; padding: 10px; border-radius: 5px;"></div>
 

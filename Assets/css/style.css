@@ -68,6 +68,9 @@ body, input, button, textarea, select {
     object-fit: cover;
     border-radius: 50%;
 }
+.profile-content {
+    flex: 1;
+}
 
 /* ================================================================
    SHARED ALERTS
@@ -1956,7 +1959,7 @@ body, input, button, textarea, select {
 .no-reviews { color: #888; text-align: center; padding: 30px; }
 
 /* ================================================================
-   ADMIN MEMBERS PAGE  (admin/members/index.php)
+   ==================== 1. ADMIN MEMBERS PAGE ====================
    ================================================================ */
 
 /* Tab navigation */
@@ -1965,14 +1968,12 @@ body, input, button, textarea, select {
     border-bottom: 1px solid #ddd;
     padding-bottom: 10px;
 }
-
 .tab-link {
     padding: 10px 20px;
     text-decoration: none;
     display: inline-block;
     color: #333;
 }
-
 .tab-link.tab-active {
     background: #007bff;
     color: white;
@@ -1986,17 +1987,16 @@ body, input, button, textarea, select {
     background: #f9f9f9;
     border-radius: 5px;
 }
-
 .members-search-form {
     display: flex;
     gap: 10px;
 }
-
 .members-search-form input[type="text"] {
     flex: 1;
     padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
 }
-
 .members-search-submit {
     padding: 8px 16px;
     background: #007bff;
@@ -2005,7 +2005,6 @@ body, input, button, textarea, select {
     border-radius: 5px;
     cursor: pointer;
 }
-
 .members-search-reset {
     padding: 8px 16px;
     background: #6c757d;
@@ -2019,14 +2018,27 @@ body, input, button, textarea, select {
     width: 100%;
     border-collapse: collapse;
 }
-
 .members-table th,
 .members-table td {
     border: 1px solid #ddd;
     padding: 10px;
+    text-align: left;
+}
+.members-table th {
+    background-color: #adadad;
+    color: black;
+}
+.members-table td:last-child {
+    white-space: nowrap;
 }
 
-/* Avatar fallback */
+/* Avatar */
+.avatar-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
 .member-avatar-placeholder {
     width: 40px;
     height: 40px;
@@ -2043,46 +2055,16 @@ body, input, button, textarea, select {
     border-radius: 3px;
     color: white;
 }
+.member-status-active {
+    background: #28a745;
+}
+.member-status-inactive {
+    background: #dc3545;
+}
 
-.member-status-active   { background: #28a745; }
-.member-status-inactive { background: #dc3545; }
-
-/* Action cell */
+/* Action buttons */
 .member-actions {
     white-space: nowrap;
-}
-
-.btn-block-user {
-    display: inline-block;
-    padding: 6px 14px;
-    background: #ffc107;
-    color: #000;
-    text-decoration: none;
-    border-radius: 5px;
-    font-size: 14px;
-    margin-left: 8px;
-}
-
-.btn-unblock-user {
-    display: inline-block;
-    padding: 6px 14px;
-    background: #28a745;
-    color: white;
-    text-decoration: none;
-    border-radius: 5px;
-    font-size: 14px;
-    margin-left: 8px;
-}
-
-.btn-delete-user {
-    display: inline-block;
-    padding: 6px 14px;
-    background: #dc3545;
-    color: white;
-    text-decoration: none;
-    border-radius: 5px;
-    font-size: 14px;
-    margin-left: 8px;
 }
 
 /* Empty state */
@@ -2096,7 +2078,6 @@ body, input, button, textarea, select {
     margin-top: 20px;
     text-align: center;
 }
-
 .members-page-link {
     padding: 5px 10px;
     margin: 0 2px;
@@ -2105,19 +2086,18 @@ body, input, button, textarea, select {
     color: #007bff;
     display: inline-block;
 }
-
 .members-page-link.members-page-active {
     background: #007bff;
     color: white;
 }
-
 .members-page-ellipsis {
     padding: 5px 10px;
     display: inline-block;
 }
 
+
 /* ================================================================
-   ADMIN PROFILE PAGES (admin/profile/*.php)
+   ==================== 2. ADMIN PROFILE PAGES ====================
    ================================================================ */
 
 /* Profile layout */
@@ -2125,6 +2105,9 @@ body, input, button, textarea, select {
     display: flex;
     gap: 30px;
     align-items: flex-start;
+}
+.profile-content {
+    flex: 1;
 }
 
 /* Sidebar */
@@ -2166,6 +2149,282 @@ body, input, button, textarea, select {
     margin-bottom: 15px;
 }
 
+/* Data table */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.data-table td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+/* Text utilities */
+.text-muted {
+    color: #666;
+    font-size: 13px;
+}
+.page-title {
+    margin-bottom: 20px;
+}
+.mt-16 {
+    margin-top: 16px;
+}
+
+/* Form actions */
+.form-actions-pw {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+.form-actions-upload {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+
+/* ================================================================
+   ==================== 3. ADMIN CRUD PAGE ====================
+   ================================================================ */
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.admin-table th, .admin-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+.admin-table th {
+    background-color: #f2f2f2;
+}
+
+.btn-add {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 10px 20px;
+    background: #28a745;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+.edit-link {
+    color: #007bff;
+    text-decoration: none;
+}
+.delete-link {
+    color: #dc3545;
+    text-decoration: none;
+}
+
+.form-container {
+    margin-top: 30px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background: #f9f9f9;
+}
+
+.form-select {
+    width: 100%;
+    padding: 8px;
+}
+
+.btn-save {
+    padding: 10px 20px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-cancel {
+    margin-left: 10px;
+    padding: 10px 20px;
+    background: #6c757d;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    display: inline-block;
+}
+
+
+/* ================================================================
+   ==================== 4. USER DETAIL PAGE ====================
+   ================================================================ */
+
+.back-btn {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 8px 16px;
+    background: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+.detail-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.detail-table th, .detail-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+.detail-table th {
+    width: 150px;
+    background: #f2f2f2;
+}
+
+.detail-avatar {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.detail-avatar-placeholder {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+}
+
+.block-btn {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #ffc107;
+    color: #000;
+    text-decoration: none;
+    border-radius: 3px;
+    font-size: 12px;
+    margin-left: 10px;
+}
+.unblock-btn {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #28a745;
+    color: white;
+    text-decoration: none;
+    border-radius: 3px;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+
+/* ================================================================
+   ==================== 5. MEMBERS PAGE ====================
+   ================================================================ */
+
+.search-form {
+    margin-bottom: 20px;
+}
+.search-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.search-input {
+    flex: 1;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+    font-size: 14px;
+    outline: none;
+}
+.search-btn {
+    padding: 12px 24px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+}
+.reset-btn {
+    padding: 12px 24px;
+    background: #6c757d;
+    color: white;
+    text-decoration: none;
+    border-radius: 25px;
+}
+
+.view-btn {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+
+/* ================================================================
+   ==================== 6. WISHLIST PAGE ====================
+   ================================================================ */
+
+.wishlist-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.wishlist-table th, .wishlist-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+.wishlist-table th {
+    background-color: #333;
+    color: white;
+}
+.wishlist-checkbox {
+    text-align: center;
+}
+.wishlist-checkbox-cell {
+    text-align: center;
+    vertical-align: middle;
+}
+.select-all-checkbox {
+    accent-color: white;
+}
+.out-of-stock-label {
+    color: red;
+    margin-left: 10px;
+}
+.wishlist-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+.btn-add-cart {
+    background: #28a745;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.btn-delete-selected {
+    background: #dc3545;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+
+/* ================================================================
+   ==================== 7. SHARED / GLOBAL STYLES ====================
+   ================================================================ */
+
 /* Forms */
 .form-group {
     margin-bottom: 16px;
@@ -2203,25 +2462,20 @@ body, input, button, textarea, select {
     border: none;
     font-size: 14px;
 }
-.btn-primary { background: #007bff; color: white; }
-.btn-secondary { background: #6c757d; color: white; }
-.btn-danger { background: #dc3545; color: white; }
 .btn-sm {
     padding: 5px 12px;
     font-size: 13px;
+    display: inline-block;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
 }
-
-/* Text utilities */
-.text-muted {
-    color: #666;
-    font-size: 13px;
-}
-.page-title {
-    margin-bottom: 20px;
-}
-.mt-16 {
-    margin-top: 16px;
-}
+.btn-primary { background: #007bff; color: white; }
+.btn-warning { background: #ffc107; color: #000; }
+.btn-success { background: #28a745; color: white; }
+.btn-danger { background: #dc3545; color: white; }
+.btn-secondary { background: #6c757d; color: white; }
 
 /* Alerts */
 .alert {
@@ -2240,16 +2494,6 @@ body, input, button, textarea, select {
     border: 1px solid #f5c6cb;
 }
 
-/* Data table */
-.data-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-.data-table td {
-    padding: 10px;
-    border-bottom: 1px solid #eee;
-}
-
 /* Password strength */
 .pw-strength-hint, .pw-match-hint {
     font-size: 13px;
@@ -2264,6 +2508,12 @@ body, input, button, textarea, select {
     display: none;
 }
 
-.table-label {
-    width: 160px;
+/* Wishlist star icon */
+.wishlist-star {
+    display: inline-block;
+    margin-left: 15px;
+    text-decoration: none;
+    font-size: 32px;
+    color: #ffc107;
+    cursor: pointer;
 }

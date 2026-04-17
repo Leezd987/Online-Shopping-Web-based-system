@@ -9,7 +9,7 @@ $userId = $_SESSION['user_id'];
 $message = '';
 $error = '';
 
-// multiple delete
+// Multiple delete
 if (isPost() && isset($_POST['delete_selected'])) {
     $selectedIds = $_POST['selected_ids'] ?? [];
     if (!empty($selectedIds)) {
@@ -24,7 +24,7 @@ if (isPost() && isset($_POST['delete_selected'])) {
     exit();
 }
 
-// multiple selection (add to cart)
+// Multiple selection (add to cart)
 if (isPost() && isset($_POST['add_to_cart_selected'])) {
     $selectedIds = $_POST['selected_ids'] ?? [];
     $addedCount = 0;
@@ -54,12 +54,12 @@ if (isPost() && isset($_POST['add_to_cart_selected'])) {
     exit();
 }
 
-// add to wishlist
+// Add to wishlist
 if (get('action') == 'add' && get('product_id')) {
     $productId = get('product_id');
     $redirect = get('redirect', 'wishlist');
 
-    //check if it already exists
+    // Check if it already exists
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM wishlist WHERE user_id = ? AND product_id =?");
     $stmt->execute([$userId, $productId]);
 
@@ -79,12 +79,12 @@ if (get('action') == 'add' && get('product_id')) {
     exit();
 }
 
-//get wishlist list
+// Get wishlist list
 $stmt = $pdo->prepare("SELECT w.*, p.name, p.price, p.image_url, p.stock_quantity
                         FROM wishlist w
                         JOIN product p ON w.product_id = p.id
                         WHERE w.user_id = ?
-                        ORDER BY w.created_at DESC");
+                        ORDER BY p.name ASC");
 $stmt->execute([$userId]);
 $wishlist = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -92,12 +92,13 @@ include '../../templates/header.php';
 ?>
 
 <h1>My Wishlist ⭐</h1>
+
 <?php if ($messageFromGet = get('message')): ?>
-    <p style="color: green; padding: 10px; background: #d4edda; border-radius: 5px;"><?= h($messageFromGet) ?></p>
+    <div class="alert alert-success"><?= h($messageFromGet) ?></div>
     <script>history.replaceState({}, '', window.location.pathname);</script>
 <?php endif; ?>
 <?php if (get('error')): ?>
-    <p style="color: red; padding: 10px; background: #f8d7da; border-radius: 5px;"><?= h(get('error')) ?></p>
+    <div class="alert alert-error"><?= h(get('error')) ?></div>
 <?php endif; ?>
 
 <?php if (count($wishlist) == 0): ?>
@@ -105,52 +106,45 @@ include '../../templates/header.php';
 <?php else: ?>
 
 <form method="POST" action="" id="wishlist-form">
-    <table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
+    <table class="wishlist-table">
         <thead>
             <tr>
-                <th style="background-color: #333; color: white;"><input type="checkbox" id="select-all" style="accent-color: white;"></th>
-                <th style="background-color: #333; color: white;">Product</th>
-                <th style="background-color: #333; color: white;">Price</th>
-                <th style="background-color: #333; color: white;">Stock</th>
+                <th class="wishlist-checkbox"><input type="checkbox" id="select-all" class="select-all checkbox"></th>
+                <th class="wishlist-product">Product</th>
+                <th class="wishlist-price">Price</th>
+                <th class="wishlist-stock">Stock</th>
             </tr>
         </thead>
         <tbody>
             <?php foreach ($wishlist as $item): ?>
             <?php $outOfStock = ($item['stock_quantity'] <= 0); ?>
             <tr>
-                <td style="text-align: center; vertical-align: middle;">
+                <td class="wishlist-checkbox-cell">
                     <input type="checkbox" name="selected_ids[]" value="<?= $item['product_id'] ?>" class="item-checkbox" <?= $outOfStock ? 'disabled' : '' ?>>
                 </td>
-                <td>
+                <td class="wishlist-product-cell">
                     <a href="<?= BASE_URL ?>product-detail.php?id=<?= $item['product_id'] ?>">
                         <?= h($item['name']) ?>
                     </a>
                     <?php if ($outOfStock): ?>
-                        <span style="color: red; margin-left: 10px;">(Out of Stock)</span>
+                        <span class="out-of-stock-label">(Out of Stock)</span>
                     <?php endif; ?>
                 </td>
-                <td>RM <?= number_format($item['price'], 2) ?></td>
-                <td><?= $item['stock_quantity'] > 0 ? 'In Stock' : 'Out of Stock' ?></td>
+                <td class="wishlist-price-cell">RM <?= number_format($item['price'], 2) ?></td>
+                <td class="wishlist-stock-cell"><?= $item['stock_quantity'] > 0 ? 'In Stock' : 'Out of Stock' ?></td>
              </tr>
             <?php endforeach; ?>
         </tbody>
     </table>
     
-    <div style="margin-top: 15px; display: flex; gap: 10px;">
-        <button type="submit" name="add_to_cart_selected" value="1" 
-                style="background: #28a745; color: white; padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer;">
-            🛒 Add Selected to Cart
-        </button>
-        <button type="submit" name="delete_selected" value="1" 
-                onclick="return confirm('Delete selected items?')"
-                style="background: #dc3545; color: white; padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer;">
-            🗑️ Delete Selected
-        </button>
+    <div class="wishlist-actions">
+        <button type="submit" name="add_to_cart_selected" value="1" class="btn-add-cart">🛒 Add Selected to Cart</button>
+        <button type="submit" name="delete_selected" value="1" class="btn-delete-selected confirm-delete" data-confir="Delete selected items?">🗑️ Delete Selected</button>
     </div>
 </form>
 
 <script>
-    // get url message
+    // Get url message
     const urlParams = new URLSearchParams(window.location.search);
     const message = urlParams.get('message');
     const error = urlParams.get('error');
@@ -163,26 +157,11 @@ include '../../templates/header.php';
     }
 </script>
 <script>
-    // select all function
+    // Select all function
     $(document).ready(function() {
         $('#select-all').on('change', function() {
             $('.item-checkbox').prop('checked', this.checked);
         });
-    });
-</script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var selectAll = document.getElementById('select-all');
-        if (selectAll) {
-            selectAll.addEventListener('change', function() {
-                var checkboxes = document.querySelectorAll('.item-checkbox');
-                checkboxes.forEach(function(cb) {
-                    if (!cb.disabled) {
-                        cb.checked = this.checked;
-                    }
-                });
-            });
-        }
     });
 </script>
 <?php endif; ?>

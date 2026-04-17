@@ -159,7 +159,7 @@ include '../../templates/header.php';
         </small>
     </div>
 
-    <div style="flex:1;">
+    <div class="profile-content">
         <?php showErrors($errors); ?>
 
         <div class="card">

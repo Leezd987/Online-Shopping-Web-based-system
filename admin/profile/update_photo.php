@@ -13,7 +13,7 @@ $stmt = $pdo->prepare("SELECT * FROM user WHERE id = ?");
 $stmt->execute([$userId]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-// 删除头像
+// Delete profile photo
 if (isset($_GET['action']) && $_GET['action'] === 'delete') {
     $uploadDir = __DIR__ . '/../../assets/uploads/profiles/';
     
@@ -28,7 +28,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete') {
     exit();
 }
 
-// 上传头像
+// Upload profile photo
 if (isPost()) {
     $file = $_FILES['photo'] ?? null;
     
@@ -107,7 +107,7 @@ include '../../templates/header.php';
         <p class="text-muted"><?= h($user['email']) ?></p>
     </div>
 
-    <div style="flex:1;">
+    <div class="profile-content">
         <div class="card">
             <h3>Upload New Photo</h3>
 
@@ -118,7 +118,7 @@ include '../../templates/header.php';
                     <small class="text-muted">Max 2MB — JPG, PNG, GIF, WEBP</small>
                 </div>
 
-                <div style="display:flex; gap:12px; margin-top:10px;">
+                <div class="form-actions-upload">
                     <button type="submit" class="btn btn-primary">Upload Photo</button>
                     <a href="index.php" class="btn btn-secondary">Cancel</a>
                     <?php if (!empty($photoUrl) && $photoUrl !== 'default.jpg'): ?>

@@ -66,7 +66,7 @@ include '../../templates/header.php';
 </div>
 
 <!-- User table -->
-<table class="members-table" border="1" cellpadding="10">
+<table class="members-table">
     <thead>
         <tr>
             <th>ID</th>
@@ -85,9 +85,8 @@ include '../../templates/header.php';
             <tr>
                 <td><?= h($user['id']) ?></td>
                 <td>
-                    <?php if (!empty($user['photo_url'])): ?>
-                        <img src="<?= BASE_URL . 'assets/uploads/profiles/' . h($user['photo_url']) ?>"
-                             class="cart-thumb" style="border-radius: 50%;">
+                    <?php if (!empty($user['photo_url']) && $user['photo_url'] != 'default.jpg'): ?>
+                        <img src="<?= BASE_URL . 'assets/uploads/profiles/' . h($user['photo_url']) ?>" class="avatar-img">
                     <?php else: ?>
                         <div class="member-avatar-placeholder">
                             <?= strtoupper(substr($user['full_name'] ?? $user['username'], 0, 1)) ?>
@@ -99,29 +98,37 @@ include '../../templates/header.php';
                 <td><?= h($user['email']) ?></td>
                 <td><?= h($user['phone'] ?? '-') ?></td>
                 <td>
-                    <?php $status = $user['status'] ?? 'active'; ?>
-                    <span class="member-status <?= $status == 'active' ? 'member-status-active' : 'member-status-inactive' ?>">
-                        <?= h($status) ?>
+                    <span class="member-status <?= ($user['status'] ?? 'active') == 'active' ? 'member-status-active' : 'member-status-inactive' ?>">
+                        <?= h($user['status'] ?? 'active') ?>
                     </span>
                 </td>
                 <td class="member-actions">
-                    <a href="user_detail.php?id=<?= $user['id'] ?>&tab=<?= h($activeTab) ?>"
-                       class="btn btn-primary btn-sm">View</a>
-
+                    <a href="user_detail.php?id=<?= $user['id'] ?>&tab=<?= h($activeTab) ?>" class="btn btn-primary btn-sm">View</a>
+                    
                     <?php if ($user['id'] != $_SESSION['user_id']): ?>
-                        <?php if ($user['status'] == 'active'): ?>
-                            <a href="user_toggle_status.php?id=<?= $user['id'] ?>&tab=<?= h($activeTab) ?>"
-                               class="btn-block-user confirm-btn"
+                        <?php if ($user['role'] == 'member'): ?>
+                            <a href="user_toggle_role.php?id=<?= $user['id'] ?>&tab=<?= h($activeTab) ?>" 
+                               class="btn btn-warning btn-sm confirm-btn"
+                               data-confirm="Promote this user to Admin? They will have full access.">Make As Admin</a>
+                        <?php else: ?>
+                            <a href="user_toggle_role.php?id=<?= $user['id'] ?>&tab=<?= h($activeTab) ?>" 
+                               class="btn btn-secondary btn-sm confirm-btn"
+                               data-confirm="Demote this Admin to Member? They will lose admin privileges.">Make As Member</a>
+                        <?php endif; ?>
+                        
+                        <?php if (($user['status'] ?? 'active') == 'active'): ?>
+                            <a href="user_toggle_status.php?id=<?= $user['id'] ?>&tab=<?= h($activeTab) ?>" 
+                               class="btn btn-warning btn-sm confirm-btn"
                                data-confirm="Block this user? They will not be able to login.">Block</a>
                         <?php else: ?>
-                            <a href="user_toggle_status.php?id=<?= $user['id'] ?>&tab=<?= h($activeTab) ?>"
-                               onclick="return confirm('Unblock this user? They will be able to login again.')"
-                               class="btn-unblock-user">Unblock</a>
+                            <a href="user_toggle_status.php?id=<?= $user['id'] ?>&tab=<?= h($activeTab) ?>" 
+                               class="btn btn-success btn-sm confirm-btn"
+                               data-confirm="Unblock this user? They will be able to login again.">Unblock</a>
                         <?php endif; ?>
-
-                        <a href="user_delete.php?id=<?= $user['id'] ?>&tab=<?= h($activeTab) ?>"
-                           onclick="return confirm('Delete this user?')"
-                           class="btn-delete-user">Delete</a>
+                        
+                        <a href="user_delete.php?id=<?= $user['id'] ?>&tab=<?= h($activeTab) ?>" 
+                           class="btn btn-danger btn-sm confirm-btn"
+                           data-confirm="Delete this user? This action cannot be undone.">Delete</a>
                     <?php endif; ?>
                 </td>
             </tr>

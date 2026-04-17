@@ -35,7 +35,7 @@ $actionText = ($newStatus == 'inactive') ? 'blocked' : 'unblocked';
 $stmt = $pdo->prepare("UPDATE user SET status = ? WHERE id = ?");
 $stmt->execute([$newStatus, $id]);
 
-header("Location: index.php?tab=" . h($backTab) . "&message=User " . $activeText . " successfully");
+header("Location: index.php?tab=" . h($backTab) . "&message=User " . $actionText . " successfully");
 exit();
 
 ?>
