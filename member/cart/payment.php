@@ -26,6 +26,9 @@ include '../../templates/header.php';
     <div class="pay-panel">
         <div id="pay-form-section">
             <h2>Secure Payment</h2>
+            <div class="back-link">
+                <a href="payment_options.php" class="btn btn-secondary btn-sm">← Back to Payment Options</a>
+        </div>
 
             <div class="test-pills">
                 <span class="test-pill" data-number="4242424242424242" data-exp="12/28" data-cvc="123">Test Card 4242</span>

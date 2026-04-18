@@ -25,6 +25,9 @@ include '../../templates/header.php';
 
     <div class="pay-panel">
         <h2>Choose Payment Method</h2>
+        <div class="back-link" style="margin-bottom: 15px;">
+            <a href="index.php" class="btn btn-secondary btn-sm">← Back to Cart</a>
+        </div>
         
         <div class="payment-options">
             <a href="payment.php" class="payment-option-card">
