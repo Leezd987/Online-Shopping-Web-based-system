@@ -2847,3 +2847,38 @@ body, input, button, textarea, select {
     border-radius: 8px;
     margin-bottom: 20px;
 }
+
+/* ================================================================
+   PAYMENT PAGE (member/cart/payment.php)
+   ================================================================ */
+
+/* Payment Options */
+.payment-methods {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+.payment-methods h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+.payment-options {
+    display: flex;
+    gap: 20px;
+}
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+.payment-option input {
+    margin: 0;
+}
+
+/* PayPal */
+.paypal-section {
+    text-align: center;
+    padding: 20px;
+}

@@ -618,3 +618,55 @@ function slideProducts(direction, btn) {
     var container = wrapper.querySelector('.product-slider-container');
     container.scrollBy({ left: direction * 300, behavior: 'smooth' });
 }
+
+/* ================================================================
+   PAYMENT PAGE - Toggle payment method
+   ================================================================ */
+$(document).ready(function() {
+    const bankSection = document.getElementById('bank-section');
+    const paypalSection = document.getElementById('paypal-section');
+    const radioBank = document.querySelector('input[value="bank"]');
+    const radioPaypal = document.querySelector('input[value="paypal"]');
+
+    function togglePaymentMethod() {
+        if (radioPaypal && radioPaypal.checked) {
+            if (bankSection) bankSection.style.display = 'none';
+            if (paypalSection) paypalSection.style.display = 'block';
+        } else {
+            if (bankSection) bankSection.style.display = 'block';
+            if (paypalSection) paypalSection.style.display = 'none';
+        }
+    }
+
+    if (radioBank) radioBank.addEventListener('change', togglePaymentMethod);
+    if (radioPaypal) radioPaypal.addEventListener('change', togglePaymentMethod);
+    togglePaymentMethod();
+});
+
+/* ================================================================
+   PAYMENT PAGE - PayPal buttons
+   ================================================================ */
+if (typeof paypal !== 'undefined') {
+    paypal.Buttons({
+        createOrder: function(data, actions) {
+            return fetch('paypal_create_order.php', {
+                method: 'POST'
+            }).then(function(res) {
+                return res.json();
+            }).then(function(orderData) {
+                if (orderData.error) {
+                    alert(orderData.error);
+                    return;
+                }
+                return orderData.id;
+            });
+        },
+        onApprove: function(data, actions) {
+            window.location.href = 'paypal_capture.php?token=' + data.orderID;
+        },
+        onError: function(err) {
+            console.error(err);
+            alert('Payment failed. Please try again.');
+        }
+    }).render('#paypal-button-container');
+}

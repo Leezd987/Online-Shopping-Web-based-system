@@ -7,6 +7,7 @@ define('DB_USER',    'root');
 define('DB_PASS',    '');
 define('DB_CHARSET', 'utf8mb4');
 
+
 define('BASE_URL', 'http://localhost/online-shop/');
 
 define('UPLOAD_PATH_PROFILES', __DIR__ . '/../assets/uploads/profiles/');
@@ -15,6 +16,12 @@ define('MAX_FILE_SIZE',         2 * 1024 * 1024); // 2 MB
 define('ALLOWED_IMAGE_TYPES',  ['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 
 date_default_timezone_set('Asia/Kuala_Lumpur');
+
+// Paypal configuration (Sandbox Mode)
+define('PAYPAL_CLIENT_ID', 'AYTKJ-NYtDKsPfAAyAzBYyOtO4s71ZcQBNZoImBewdgmEv5JvPZ2mbkfaHMMSeUCGRshcbXnWuykYYXE');
+define('PAYPAL_SECRET', 'EP-Eafd0kb7c0h-CVqNeoR6MItTDtMmvk-BKaCXIux5ztfIVK701ywo_T0YJ_mV3zMaav-zzSEAeVsbv');
+define('PAYPAL_MODE', 'sandbox');
+define('PAYPAL_CURRENCY', 'MYR');
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

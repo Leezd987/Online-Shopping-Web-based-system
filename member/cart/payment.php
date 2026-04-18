@@ -121,6 +121,7 @@ include '../../templates/header.php';
                 Try Again
             </button>
         </div>
+        <div id="paypal-button-container" style="margin-top: 20px;"></div>
     </div>
 
     <!-- ── Order summary ── -->
@@ -151,4 +152,30 @@ include '../../templates/header.php';
 
 </div>
 
+<!-- PayPal SDK -->
+<script src="https://www.paypal.com/sdk/js?client-id=<?= PAYPAL_CLIENT_ID ?>&currency=MYR"></script>
+<script>
+    paypal.Buttons({
+        createOrder: function() {
+            return fetch('paypal_create_order.php', {
+                method: 'POST'
+            }).then(function(res) {
+                return res.json();
+            }).then(function(orderData) {
+                if (orderData.error) {
+                    alert(orderData.error);
+                    return;
+                }
+                return orderData.id;
+            });
+        },
+        onApprove: function(data) {
+            window.location.href = 'paypal_capture.php?token=' + data.orderID;
+        },
+        onError: function(err) {
+            console.error(err);
+            alert('Payment failed. Please try again.');
+        }
+    }).render('#paypal-button-container');
+</script>
 <?php include '../../templates/footer.php'; ?>

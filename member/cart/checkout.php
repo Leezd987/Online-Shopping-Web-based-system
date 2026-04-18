@@ -86,8 +86,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'created_at'   => time(),
         ];
 
-        // ── Redirect to payment page ──
-        header('Location: payment.php');
+        // ── Redirect to payment options page ──
+        header('Location: payment_options.php');
         exit();
     }
 }
