@@ -644,29 +644,51 @@ $(document).ready(function() {
 });
 
 /* ================================================================
-   PAYMENT PAGE - PayPal buttons
+   PAYPAL PAYMENT PAGE - PayPal Buttons
    ================================================================ */
-if (typeof paypal !== 'undefined') {
+function initPayPalButtons(total) {
+    if (typeof paypal === 'undefined') {
+        console.error('PayPal SDK failed to load');
+        var container = document.getElementById('paypal-button-container');
+        if (container) {
+            container.innerHTML = '<div class="alert alert-error">PayPal payment is temporarily unavailable. Please try again later or use credit card.</div>';
+        }
+        return;
+    }
+    
     paypal.Buttons({
         createOrder: function(data, actions) {
-            return fetch('paypal_create_order.php', {
-                method: 'POST'
-            }).then(function(res) {
-                return res.json();
-            }).then(function(orderData) {
-                if (orderData.error) {
-                    alert(orderData.error);
-                    return;
-                }
-                return orderData.id;
+            return actions.order.create({
+                purchase_units: [{
+                    amount: {
+                        value: total,
+                        currency_code: 'MYR'
+                    }
+                }]
             });
         },
         onApprove: function(data, actions) {
-            window.location.href = 'paypal_capture.php?token=' + data.orderID;
+            return fetch('paypal_capture.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    orderID: data.orderID
+                })
+            }).then(function(response) {
+                return response.json();
+            }).then(function(orderData) {
+                if (orderData.success) {
+                    window.location.href = '../../member/cart/order_confirmation.php';
+                } else {
+                    alert('Payment failed: ' + (orderData.error || 'Unknown error'));
+                }
+            });
         },
         onError: function(err) {
-            console.error(err);
-            alert('Payment failed. Please try again.');
+            console.error('PayPal Error:', err);
+            alert('An error occurred. Please try again or use credit card.');
         }
     }).render('#paypal-button-container');
 }
