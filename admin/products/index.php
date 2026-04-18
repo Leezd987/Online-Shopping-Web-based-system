@@ -19,7 +19,7 @@ $result = getFilteredProducts($pdo, [
     'category' => $category_filter,
     'sort' => $sort,
     'page' => 1,
-    'per_page' => 1000, // Show all for admin
+    'per_page' => 1000,
     'show_out_of_stock' => true
 ]);
 
@@ -42,14 +42,15 @@ $top_products = $stmt->fetchAll();
 include '../../templates/header.php';
 ?>
 
+<!-- Top Selling Products Section -->
 <?php if (!empty($top_products)): ?>
-<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; padding: 20px; margin-bottom: 30px; color: white;">
-    <h2 style="margin: 0 0 15px 0; color: white;">🏆 Top Selling Products</h2>
-    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px;">
+<div class="top-selling-section">
+    <h2 class="top-selling-title">🏆 Top Selling Products</h2>
+    <div class="top-selling-grid">
         <?php $rank = 1; ?>
         <?php foreach ($top_products as $product): ?>
-        <div style="background: rgba(255,255,255,0.15); border-radius: 8px; padding: 12px; text-align: center;">
-            <div style="font-size: 28px; margin-bottom: 5px;">
+        <div class="top-selling-card">
+            <div class="top-selling-rank">
                 <?php if ($rank == 1): ?>🥇
                 <?php elseif ($rank == 2): ?>🥈
                 <?php elseif ($rank == 3): ?>🥉
@@ -57,11 +58,11 @@ include '../../templates/header.php';
             </div>
             <?php if ($product['image_url']): ?>
                 <img src="../../assets/uploads/products/<?php echo $product['image_url']; ?>" 
-                     style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%; margin: 5px 0;">
+                     class="top-selling-product-img">
             <?php endif; ?>
-            <div style="font-weight: bold; font-size: 13px;"><?php echo htmlspecialchars($product['name']); ?></div>
-            <div style="font-size: 18px; font-weight: bold;"><?php echo $product['total_sold']; ?> sold</div>
-            <div style="font-size: 12px; opacity: 0.8;">RM <?php echo number_format($product['total_revenue'], 2); ?></div>
+            <div class="top-selling-product-name"><?php echo htmlspecialchars($product['name']); ?></div>
+            <div class="top-selling-sold-count"><?php echo $product['total_sold']; ?> sold</div>
+            <div class="top-selling-revenue">RM <?php echo number_format($product['total_revenue'], 2); ?></div>
         </div>
         <?php $rank++; ?>
         <?php endforeach; ?>
@@ -135,7 +136,9 @@ include '../../templates/header.php';
     </thead>
     <tbody>
         <?php if (empty($products)): ?>
-            <tr><td colspan="7" style="text-align: center;">No products found<?php if($search) echo " matching '$search'"; ?>.</td></tr>
+            <tr class="empty-row">
+                <td colspan="7">No products found<?php if($search) echo " matching '$search'"; ?>.</td>
+            </tr>
         <?php else: ?>
             <?php foreach ($products as $product): ?>
             <tr>
@@ -148,13 +151,11 @@ include '../../templates/header.php';
                 <td><?php echo htmlspecialchars($product['name']); ?></td>
                 <td><?php echo htmlspecialchars($product['category_name']); ?></td>
                 <td><?php echo formatPrice($product['price']); ?></td>
-                <td>
-                    <span style="color: <?php echo $product['stock_quantity'] < 5 ? '#dc3545' : '#28a745'; ?>">
-                        <?php echo $product['stock_quantity']; ?>
-                        <?php if ($product['stock_quantity'] < 5 && $product['stock_quantity'] > 0): ?>
-                            (Low Stock!)
-                        <?php endif; ?>
-                    </span>
+                <td class="stock-cell stock-<?php echo $product['stock_quantity'] < 5 ? 'low' : 'normal'; ?>">
+                    <?php echo $product['stock_quantity']; ?>
+                    <?php if ($product['stock_quantity'] < 5 && $product['stock_quantity'] > 0): ?>
+                        (Low Stock!)
+                    <?php endif; ?>
                 </td>
                 <td>
                     <a href="edit.php?id=<?php echo $product['id']; ?>" class="btn-edit">Edit</a>

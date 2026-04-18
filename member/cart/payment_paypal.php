@@ -63,28 +63,41 @@ include '../../templates/header.php';
 
 </div>
 
-<script src="https://www.paypal.com/sdk/js?client-id=<?= PAYPAL_CLIENT_ID ?>&currency=MYR"></script>
+<<script src="https://www.paypal.com/sdk/js?client-id=<?= PAYPAL_CLIENT_ID ?>&currency=MYR"></script>
 <script>
     paypal.Buttons({
+        // Create the order directly in JavaScript
         createOrder: function(data, actions) {
-            return fetch('paypal_create_order.php', {
-                method: 'POST'
-            }).then(function(res) {
-                return res.json();
-            }).then(function(orderData) {
-                if (orderData.error) {
-                    alert(orderData.error);
-                    return;
-                }
-                return orderData.id;
+            return actions.order.create({
+                purchase_units: [{
+                    amount: {
+                        value: '<?= number_format($total, 2, '.', '') ?>',
+                        currency_code: 'MYR'
+                    }
+                }]
             });
         },
+        // Capture the payment using your server-side endpoint
         onApprove: function(data, actions) {
-            window.location.href = 'paypal_capture.php?token=' + data.orderID;
+            return fetch('paypal_capture.php', {
+                method: 'post',
+                headers: {
+                    'content-type': 'application/json'
+                },
+                body: JSON.stringify({
+                    orderID: data.orderID
+                })
+            }).then(function(res) {
+                return res.json();
+            }).then(function(details) {
+                // Show a success message to the buyer
+                alert('Transaction completed by ' + details.payer.name.given_name);
+                window.location.href = 'order_confirmation.php'; // Redirect on success
+            });
         },
-        onError: function(err) {
+        onError: function (err) {
             console.error(err);
-            alert('Payment failed. Please try again.');
+            alert('Could not complete the payment. Please try again.');
         }
     }).render('#paypal-button-container');
 </script>
