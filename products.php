@@ -121,12 +121,13 @@ include 'templates/header.php';
             <p class="product-category"><?php echo htmlspecialchars($product['category_name']); ?></p>
             <p class="product-price"><?php echo formatPrice($product['price']); ?></p>
             <?php $stock = getStockStatus($product['stock_quantity']); ?>
-            <p class="product-stock" style="color: <?php echo $stock['color']; ?>">
+            <p class="product-stock <?php echo $stock['class']; ?>">
                 Stock: <?php echo $product['stock_quantity']; ?> units
             </p>
+            
             <a href="product-detail.php?id=<?php echo $product['id']; ?>" class="btn-view">View Details</a>
             <?php if ($product['stock_quantity'] > 0 && isset($_SESSION['user_id'])): ?>
-                <form class="add-to-cart-form" action="member/cart/add.php" method="post" style="display: inline-block;">
+               <form class="add-to-cart-form inline-form" action="member/cart/add.php" method="post">
                     <input type="hidden" name="product_id" value="<?php echo $product['id']; ?>">
                     <input type="hidden" name="quantity" value="1">
                     <button type="submit" class="btn-cart">Add to Cart</button>

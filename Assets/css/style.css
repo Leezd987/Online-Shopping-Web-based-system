@@ -634,7 +634,55 @@ body, input, button, textarea, select {
     gap: 40px;
     margin-bottom: 40px;
 }
+/* Product Detail Page */
+.product-detail-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
 
+.add-to-cart-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.quantity-label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.quantity-input {
+    width: 80px;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+}
+
+.add-to-cart-btn {
+    background: #28a745;
+    color: white;
+    padding: 10px 30px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.cart-message {
+    margin-top: 10px;
+    display: none;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.select-auto {
+    width: auto;
+}
+
+/* Products Page */
+.inline-form {
+    display: inline-block;
+}
 .product-image {
     flex: 1;
 }
@@ -756,16 +804,6 @@ body, input, button, textarea, select {
     display: inline-block;
 }
 
-.btn-add {
-    background: #28a745;
-    color: white;
-    padding: 10px 15px;
-    text-decoration: none;
-    border-radius: 3px;
-    display: inline-block;
-    margin-bottom: 20px;
-}
-
 .data-table {
     width: 100%;
     border-collapse: collapse;
@@ -833,15 +871,6 @@ body, input, button, textarea, select {
     border: none;
     border-radius: 3px;
     cursor: pointer;
-}
-
-.btn-cancel {
-    background: #6c757d;
-    color: white;
-    padding: 10px 20px;
-    text-decoration: none;
-    border-radius: 3px;
-    display: inline-block;
 }
 
 /* ================================================================
