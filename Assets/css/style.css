@@ -2960,4 +2960,152 @@ body, input, button, textarea, select {
         max-width: 100%;
         width: 100%;
     }
+/* ================================================================
+   ORDER CONFIRMATION PAGE (member/cart/order_confirmation.php)
+   ================================================================ */
+}
+.confirmation-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.confirmation-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.success-icon {
+    width: 80px;
+    height: 80px;
+    background: #28a745;
+    color: white;
+    font-size: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+}
+
+.confirmation-header h1 {
+    color: #28a745;
+    margin-bottom: 10px;
+}
+
+.confirmation-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.confirmation-card h2,
+.confirmation-card h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.order-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.order-info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-info-item strong {
+    color: #555;
+}
+
+.status-paid {
+    background: #28a745;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.confirmation-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.confirmation-table th,
+.confirmation-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.confirmation-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.product-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.confirmation-product-img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.total-label {
+    text-align: right;
+}
+
+.total-amount {
+    font-size: 20px;
+    font-weight: bold;
+    color: #28a745;
+}
+
+.shipping-info {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.shipping-info p {
+    margin: 8px 0;
+}
+
+.confirmation-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+@media (max-width: 768px) {
+    .confirmation-card {
+        padding: 20px;
+    }
+    .order-info-grid {
+        grid-template-columns: 1fr;
+    }
+    .confirmation-actions {
+        flex-direction: column;
+    }
+    .confirmation-actions a {
+        text-align: center;
+    }
 }

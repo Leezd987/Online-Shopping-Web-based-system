@@ -148,37 +148,79 @@ $(document).ready(function() {
     $('#card_number, #card_name, #card_exp').on('input', updateCardVisual);
 
     // Form submission
-    $('#pay-form').on('submit', function(e) {
-        e.preventDefault();
-        
-        var cardNum = $('#card_number').val().replace(/\s/g, '');
-        var cardName = $('#card_name').val();
-        var cardExp = $('#card_exp').val();
-        var cardCvc = $('#card_cvc').val();
-        
-        // Simple validation
-        if (cardNum.length !== 16) {
-            $('#err-number').show();
-            return;
-        } else {
-            $('#err-number').hide();
+$('#pay-form').on('submit', function(e) {
+    e.preventDefault();
+    
+    var cardNum = $('#card_number').val().replace(/\s/g, '');
+    var cardName = $('#card_name').val();
+    var cardExp = $('#card_exp').val();
+    var cardCvc = $('#card_cvc').val();
+    
+    // Validation
+    if (cardNum.length !== 16) {
+        $('#err-number').show();
+        return;
+    } else {
+        $('#err-number').hide();
+    }
+    
+    if (!cardName) {
+        $('#err-name').show();
+        return;
+    } else {
+        $('#err-name').hide();
+    }
+    
+    // Show loading state
+    var $btn = $('#pay-btn');
+    $btn.prop('disabled', true);
+    $('#pay-spinner').show();
+    $btn.find('#pay-btn-text').text('Processing...');
+    
+    // Send AJAX request to process_payment.php
+    $.ajax({
+        url: 'process_payment.php',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            card_number: cardNum,
+            card_name: cardName,
+            card_exp: cardExp,
+            card_cvc: cardCvc
+        }),
+        dataType: 'json',
+        success: function(response) {
+            if (response.success) {
+                $('#pay-form-section').hide();
+                $('#result-success').show();
+                
+                // Redirect to order detail after 2 seconds
+                setTimeout(function() {
+                    window.location.href = response.redirect;
+                }, 2000);
+            } else {
+                $('#err-number').hide();
+                $('#err-name').hide();
+                $('#err-exp').hide();
+                $('#err-cvc').hide();
+                
+                // Show error in a message box
+                var errorHtml = '<div class="alert alert-error">' + 
+                                '<strong>' + response.error_title + ':</strong> ' + 
+                                response.message + '</div>';
+                $('#pay-form-section').prepend(errorHtml);
+                
+                $btn.prop('disabled', false);
+                $('#pay-spinner').hide();
+                $btn.find('#pay-btn-text').text('Pay RM <?php echo number_format($total, 2); ?>');
+            }
+        },
+        error: function() {
+            alert('Payment processing error. Please try again.');
+            $btn.prop('disabled', false);
+            $('#pay-spinner').hide();
+            $btn.find('#pay-btn-text').text('Pay RM <?php echo number_format($total, 2); ?>');
         }
-        
-        if (!cardName) {
-            $('#err-name').show();
-            return;
-        } else {
-            $('#err-name').hide();
-        }
-        
-        // Show success (demo mode)
-        $('#pay-form-section').hide();
-        $('#result-success').show();
-        
-        // Redirect after 3 seconds
-        setTimeout(function() {
-            window.location.href = 'process_payment.php';
-        }, 3000);
     });
 });
 </script>
