@@ -1,26 +1,32 @@
 <?php
+// paypal_capture.php
 require_once '../../includes/config.php';
 require_once '../../includes/auth.php';
 require_once '../../includes/cart_helper.php';
 
 requireLogin();
 
-$token = $_GET['token'] ?? '';
+// Get the JSON input
+$input = json_decode(file_get_contents('php://input'), true);
+$orderId = $input['orderID'] ?? '';
 
-if (empty($token)) {
-    header('Location: payment.php?error=Invalid transaction');
+if (empty($orderId)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Missing Order ID']);
     exit();
 }
 
+// Use the credentials from your config file
+$auth = base64_encode(PAYPAL_CLIENT_ID . ':' . PAYPAL_SECRET);
+
 $ch = curl_init();
-curl_setopt($ch, CURLOPT_URL, "https://api-m.sandbox.paypal.com/v2/checkout/orders/$token/capture");
+curl_setopt($ch, CURLOPT_URL, "https://api-m.sandbox.paypal.com/v2/checkout/orders/$orderId/capture");
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_POST, true);
 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
 curl_setopt($ch, CURLOPT_HTTPHEADER, [
     'Content-Type: application/json',
-    'Authorization: Basic ' . base64_encode(PAYPAL_CLIENT_ID . ':' . PAYPAL_SECRET)
+    'Authorization: Basic ' . $auth
 ]);
 
 $response = curl_exec($ch);
@@ -30,46 +36,79 @@ curl_close($ch);
 if ($httpCode == 201) {
     $result = json_decode($response, true);
     
-    if ($result['status'] == 'COMPLETED') {
-        $userId = $_SESSION['user_id'];
-        $pending = $_SESSION['pending_order'];
-        $total = $result['purchase_units'][0]['payments']['captures'][0]['amount']['value'];
-        
-        try {
-            $pdo->beginTransaction();
-            
-            // 创建订单
-            $stmt = $pdo->prepare("INSERT INTO order_detail (user_id, total_price, status, ship_name, ship_phone, ship_address, notes, created_at) VALUES (?, ?, 'paid', ?, ?, ?, ?, NOW())");
-            $stmt->execute([$userId, $total, $pending['ship_name'], $pending['ship_phone'], $pending['ship_address'], $pending['notes']]);
-            $orderId = $pdo->lastInsertId();
-            
-            // 添加订单详情
-            foreach ($pending['items'] as $item) {
-                $stmt = $pdo->prepare("INSERT INTO orders (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)");
-                $stmt->execute([$orderId, $item['product_id'], $item['quantity'], $item['price']]);
-                
-                // 减少库存
-                $stmt = $pdo->prepare("UPDATE product SET stock_quantity = stock_quantity - ? WHERE id = ?");
-                $stmt->execute([$item['quantity'], $item['product_id']]);
-            }
-            
-            // 清空购物车
-            $stmt = $pdo->prepare("DELETE FROM cart WHERE user_id = ?");
-            $stmt->execute([$userId]);
-            
-            $pdo->commit();
-            
-            unset($_SESSION['pending_order']);
-            $_SESSION['success'] = "Payment successful! Order #$orderId created.";
-            header("Location: ../orders/detail.php?id=$orderId");
-            exit();
-        } catch (Exception $e) {
-            $pdo->rollBack();
-            header("Location: payment.php?error=" . urlencode($e->getMessage()));
-            exit();
-        }
+    // ========== SAVE ORDER TO DATABASE ==========
+    if (empty($_SESSION['pending_order'])) {
+        echo json_encode(['success' => false, 'error' => 'No pending order found']);
+        exit();
     }
+    
+    $pending = $_SESSION['pending_order'];
+    $userId = (int) $_SESSION['user_id'];
+    $total = $pending['total'];
+    $shipName = $pending['ship_name'];
+    $shipPhone = $pending['ship_phone'] ?? null;
+    $shipAddress = $pending['ship_address'];
+    $notes = $pending['notes'] ?? null;
+    
+    try {
+        $pdo->beginTransaction();
+        
+        // 1. Insert order header into order_detail
+        $stmt = $pdo->prepare("
+            INSERT INTO order_detail 
+            (user_id, total_price, status, ship_name, ship_phone, ship_address, notes, created_at) 
+            VALUES (?, ?, 'paid', ?, ?, ?, ?, NOW())
+        ");
+        $stmt->execute([$userId, $total, $shipName, $shipPhone, $shipAddress, $notes]);
+        $orderDetailId = $pdo->lastInsertId();
+        
+        // 2. Insert each line item into orders table and update stock
+        foreach ($pending['items'] as $item) {
+            // Insert order item
+            $stmt = $pdo->prepare("
+                INSERT INTO orders (order_id, product_id, quantity, unit_price) 
+                VALUES (?, ?, ?, ?)
+            ");
+            $stmt->execute([
+                $orderDetailId,
+                $item['product_id'],
+                $item['quantity'],
+                $item['price']
+            ]);
+            
+            // Update product stock
+            $stmt = $pdo->prepare("
+                UPDATE product SET stock_quantity = stock_quantity - ? WHERE id = ?
+            ");
+            $stmt->execute([$item['quantity'], $item['product_id']]);
+        }
+        
+        // 3. Clear the cart
+        $stmt = $pdo->prepare("DELETE FROM cart WHERE user_id = ?");
+        $stmt->execute([$userId]);
+        
+        $pdo->commit();
+        
+        // Clear pending order from session
+        unset($_SESSION['pending_order']);
+        
+        // Store order ID in session for confirmation
+        $_SESSION['last_order_id'] = $orderDetailId;
+        
+        echo json_encode([
+            'success' => true, 
+            'order_id' => $orderDetailId,
+            'payer' => $result['payer'] ?? ['name' => ['given_name' => 'Customer']]
+        ]);
+        
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        echo json_encode(['success' => false, 'error' => 'Database error: ' . $e->getMessage()]);
+    }
+    
+} else {
+    error_log("PayPal Capture Failed: HTTP $httpCode - $response");
+    http_response_code(400);
+    echo json_encode(['error' => 'Capture failed', 'details' => json_decode($response)]);
 }
-
-header("Location: payment.php?error=Payment failed");
 ?>

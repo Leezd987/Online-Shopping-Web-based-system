@@ -63,30 +63,59 @@ include '../../templates/header.php';
 
 </div>
 
-<script src="https://www.paypal.com/sdk/js?client-id=<?= PAYPAL_CLIENT_ID ?>&currency=MYR"></script>
+<!-- PayPal SDK - Load with your client ID -->
+<script src="https://www.paypal.com/sdk/js?client-id=<?php echo PAYPAL_CLIENT_ID; ?>&currency=MYR"></script>
+
 <script>
+// Wait for page to load completely
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if PayPal is loaded
+    if (typeof paypal === 'undefined') {
+        console.error('PayPal SDK failed to load');
+        document.getElementById('paypal-button-container').innerHTML = 
+            '<div class="alert alert-error">PayPal payment is temporarily unavailable. Please try again later or use credit card.</div>';
+        return;
+    }
+    
+    // Render PayPal buttons
     paypal.Buttons({
         createOrder: function(data, actions) {
-            return fetch('paypal_create_order.php', {
-                method: 'POST'
-            }).then(function(res) {
-                return res.json();
-            }).then(function(orderData) {
-                if (orderData.error) {
-                    alert(orderData.error);
-                    return;
-                }
-                return orderData.id;
+            return actions.order.create({
+                purchase_units: [{
+                    amount: {
+                        value: '<?php echo number_format($total, 2, '.', ''); ?>',
+                        currency_code: 'MYR'
+                    }
+                }]
             });
         },
         onApprove: function(data, actions) {
-            window.location.href = 'paypal_capture.php?token=' + data.orderID;
+            // Capture the payment
+            return fetch('paypal_capture.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    orderID: data.orderID
+                })
+            }).then(function(response) {
+                return response.json();
+            }).then(function(orderData) {
+                if (orderData.success) {
+                    // Redirect to order confirmation
+                    window.location.href = '../../member/cart/order_confirmation.php';
+                } else {
+                    alert('Payment failed: ' + (orderData.error || 'Unknown error'));
+                }
+            });
         },
         onError: function(err) {
-            console.error(err);
-            alert('Payment failed. Please try again.');
+            console.error('PayPal Error:', err);
+            alert('An error occurred. Please try again or use credit card.');
         }
     }).render('#paypal-button-container');
+});
 </script>
 
 <?php include '../../templates/footer.php'; ?>

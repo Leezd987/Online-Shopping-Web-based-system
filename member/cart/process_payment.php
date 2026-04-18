@@ -4,7 +4,11 @@ require_once '../../includes/auth.php';
 require_once '../../includes/cart_helper.php';
 
 header('Content-Type: application/json');
-
+// If this is a direct redirect (not AJAX), redirect to payment page
+if (empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+    header('Location: payment.php?error=Please complete the payment form');
+    exit();
+}
 $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
           strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
