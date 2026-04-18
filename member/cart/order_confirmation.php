@@ -127,7 +127,7 @@ include '../../templates/header.php';
         </div>
 
         <div class="confirmation-actions">
-            <a href="detail.php?id=<?php echo $order['id']; ?>" class="btn btn-primary">View Order Details</a>
+            <a href="../orders/detail.php?id=<?php echo $order['id']; ?>" class="btn btn-primary">View Order Details</a>
             <a href="../../products.php" class="btn btn-secondary">Continue Shopping</a>
         </div>
     </div>
