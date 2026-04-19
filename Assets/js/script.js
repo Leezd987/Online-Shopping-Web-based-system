@@ -692,3 +692,21 @@ function initPayPalButtons(total) {
         }
     }).render('#paypal-button-container');
 }
+/* ================================================================
+   TOGGLE PASSWORD VISIBILITY  (login.php, register.php)
+   Called via onclick="togglePassword(fieldId)" in HTML templates.
+   Must remain outside $(function(){}) to be globally accessible.
+   ================================================================ */
+function togglePassword(fieldId) {
+    var field = document.getElementById(fieldId);
+    var icon  = field.nextElementSibling;
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
