@@ -3381,3 +3381,29 @@ input[type="password"]::-ms-clear {
     width: 0 !important;
     height: 0 !important;
 }
+
+/* Reset Password Page Styles */
+.reset-container {
+    max-width: 500px;
+    margin: 80px auto;
+    padding: 0 20px;
+}
+
+.reset-card {
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.reset-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.reset-link {
+    text-align: center;
+}
+
+.reset-button {
+    width: 100%;
+}
