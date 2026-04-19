@@ -3373,3 +3373,11 @@ body, input, button, textarea, select {
         padding: 20px;
     }
 }
+
+/* Hide browser native password reveal button - all browsers */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
