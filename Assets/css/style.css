@@ -2678,12 +2678,26 @@ body, input, button, textarea, select {
 /* Password wrapper */
 .password-wrapper {
     position: relative;
+    display: flex;
+    align-items: center;
 }
 
-.password-wrapper input {
-    padding-right: 35px !important;
-    -webkit-appearance: none;
-    appearance: none;
+.password-wrapper .form-control {
+    width: 100%;
+    padding-right: 40px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    cursor: pointer;
+    color: #888;
+    font-size: 16px;
+    user-select: none;
+}
+
+.toggle-password:hover {
+    color: #6c63d4;
 }
 
 /* Hide browser native password eye icon (Edge, Chrome, IE) */
