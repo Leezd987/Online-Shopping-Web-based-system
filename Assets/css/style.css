@@ -260,6 +260,11 @@ body, input, button, textarea, select {
     font-size: 12px;
 }
 
+/* Admin Profile Page */
+.profile-content {
+    flex: 1;
+}
+
 /* ================================================================
    CHANGE PASSWORD PAGE  (member/profile/password.php)
    ================================================================ */
