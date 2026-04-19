@@ -61,9 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
-    <div class="container" style="max-width: 500px; margin: 80px auto; padding: 0 20px;">
-        <div class="card" style="padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
-            <h2 style="text-align: center; margin-bottom: 20px;">Forgot Password</h2>
+    <div class="forgot-container">
+        <div class="forgot-card">
+            <h2 class="forgot-title">Forgot Password</h2>
             
             <?php if ($error): ?>
                 <div class="alert alert-error"><?php echo $error; ?></div>
@@ -79,11 +79,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <label>Email Address <span class="required">*</span></label>
                     <input type="email" name="email" class="form-control" placeholder="Enter your email address" required>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block" style="width: 100%;">Send Reset Link</button>
+                <button type="submit" class="btn btn-primary btn-block forgot-button">Send Reset Link</button>
             </form>
             <?php endif; ?>
             
-            <p style="text-align: center; margin-top: 20px;">
+            <p class="forgot-back-link">
                 <a href="../login.php">Back to Login</a>
             </p>
         </div>
