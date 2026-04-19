@@ -90,7 +90,7 @@ function displayStars($rating) {
 include 'templates/header.php';
 ?>
 
-<div style="max-width: 1200px; margin: 0 auto;">
+<div class="product-detail-container">
 
     <!-- Breadcrumb -->
     <div class="breadcrumb">
@@ -121,24 +121,21 @@ include 'templates/header.php';
             <!-- Add to cart -->
             <?php if ($product['stock_quantity'] > 0): ?>
                 <?php if (isset($_SESSION['user_id'])): ?>
-                    <div style="display: flex; gap: 10px; align-items: center;">
+                    <div class="add-to-cart-wrapper">
                         <input type="hidden" id="ajax-product-id" value="<?php echo $product['id']; ?>">
                         <div>
-                            <label for="ajax-quantity" style="display: block; margin-bottom: 5px;">Quantity:</label>
+                            <label for="ajax-quantity" class="quantity-label">Quantity:</label>
                             <input type="number" id="ajax-quantity" value="1" min="1" max="<?php echo $product['stock_quantity']; ?>"
-                                style="width: 80px; padding: 8px; border: 1px solid #ddd; border-radius: 3px;">
+                                class="quantity-input">
                         </div>
-                        <button id="ajax-add-to-cart"
-                                style="background: #28a745; color: white; padding: 10px 30px; border: none; border-radius: 3px; cursor: pointer; font-size: 16px;">
+                        <button id="ajax-add-to-cart" class="add-to-cart-btn">
                             Add to Cart
                         </button>
-
-                        <!-- Wishlist star icon -->
                         <span class="wishlist-star" data-product-id="<?= $product['id'] ?>">
                             <?= $starSymbol ?>
                         </span>
                     </div>
-                    <div id="ajax-cart-message" style="margin-top: 10px; display: none; padding: 10px; border-radius: 5px;"></div>
+                    <div id="ajax-cart-message" class="cart-message"></div>
 
                     <script>
                     document.getElementById('ajax-add-to-cart').addEventListener('click', function(e) {
@@ -273,7 +270,7 @@ include 'templates/header.php';
             <form method="POST">
                 <div class="form-group">
                     <label>Your Rating:</label>
-                    <select name="rating" required class="form-control" style="width: auto;">
+                    <select name="rating" required class="form-control select-auto">
                         <option value="">Select Rating</option>
                         <option value="5">★★★★★ (5 stars - Excellent)</option>
                         <option value="4">★★★★☆ (4 stars - Good)</option>
