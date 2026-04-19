@@ -178,20 +178,4 @@ include 'templates/header.php';
     </div>
 </div>
 
-<script>
-    function togglePassword(fieldId) {
-        const field = document.getElementById(fieldId);
-        const icon = field.nextElementSibling;
-        if (field.type === "password") {
-            field.type = "text";
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
-        } else {
-            field.type = "password";
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
-        }
-    }
-</script>
-
 <?php include 'templates/footer.php'; ?>

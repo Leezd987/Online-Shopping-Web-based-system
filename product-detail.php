@@ -49,7 +49,6 @@ if (!$product) {
     exit();
 }
 
-
 // Check if user has already add the product into wishlist
 $isInWishlist = false;
 if (isset($_SESSION['user_id'])) {
@@ -121,77 +120,18 @@ include 'templates/header.php';
             <!-- Add to cart -->
             <?php if ($product['stock_quantity'] > 0): ?>
                 <?php if (isset($_SESSION['user_id'])): ?>
-                    <div class="add-to-cart-wrapper">
-                        <input type="hidden" id="ajax-product-id" value="<?php echo $product['id']; ?>">
-                        <div>
-                            <label for="ajax-quantity" class="quantity-label">Quantity:</label>
-                            <input type="number" id="ajax-quantity" value="1" min="1" max="<?php echo $product['stock_quantity']; ?>"
-                                class="quantity-input">
+                    <form class="add-to-cart-form" action="member/cart/add.php" method="post">
+                        <div class="add-to-cart-wrapper">
+                            <input type="hidden" name="product_id" value="<?php echo $product['id']; ?>">
+                            <div>
+                                <label for="quantity" class="quantity-label">Quantity:</label>
+                                <input type="number" id="quantity" name="quantity" value="1" min="1" max="<?php echo $product['stock_quantity']; ?>" class="quantity-input">
+                            </div>
+                            <button type="submit" class="add-to-cart-btn">Add to Cart</button>
+                            <span class="wishlist-star" data-product-id="<?= $product['id'] ?>"><?= $starSymbol ?></span>
                         </div>
-                        <button id="ajax-add-to-cart" class="add-to-cart-btn">
-                            Add to Cart
-                        </button>
-                        <span class="wishlist-star" data-product-id="<?= $product['id'] ?>">
-                            <?= $starSymbol ?>
-                        </span>
-                    </div>
+                    </form>
                     <div id="ajax-cart-message" class="cart-message"></div>
-
-                    <script>
-                    document.getElementById('ajax-add-to-cart').addEventListener('click', function(e) {
-                        e.preventDefault();
-                        var btn = this;
-                        var productId = document.getElementById('ajax-product-id').value;
-                        var quantity = document.getElementById('ajax-quantity').value;
-                        var messageDiv = document.getElementById('ajax-cart-message');
-
-                        btn.disabled = true;
-                        btn.textContent = 'Adding...';
-                        messageDiv.style.display = 'none';
-                        messageDiv.className = '';
-
-                        fetch('member/cart/add.php', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/x-www-form-urlencoded',
-                                'X-Requested-With': 'XMLHttpRequest'
-                            },
-                            body: 'product_id=' + encodeURIComponent(productId) + '&quantity=' + encodeURIComponent(quantity)
-                        })
-                        .then(function(response) {
-                            return response.json().then(function(data) {
-                                return { status: response.status, body: data };
-                            });
-                        })
-                        .then(function(result) {
-                            if (result.body.success) {
-                                messageDiv.textContent = result.body.message;
-                                messageDiv.className = 'alert-success';
-                                messageDiv.style.display = 'block';
-                                var cartCountSpan = document.getElementById('cart-count');
-                                if (cartCountSpan && result.body.cart_count !== undefined) {
-                                    cartCountSpan.textContent = result.body.cart_count;
-                                }
-                            } else {
-                                messageDiv.textContent = result.body.message;
-                                messageDiv.className = 'alert-error';
-                                messageDiv.style.display = 'block';
-                            }
-                            setTimeout(function() { messageDiv.style.display = 'none'; }, 3000);
-                        })
-                        .catch(function() {
-                            messageDiv.textContent = 'Network error. Please try again.';
-                            messageDiv.className = 'alert-error';
-                            messageDiv.style.display = 'block';
-                            setTimeout(function() { messageDiv.style.display = 'none'; }, 3000);
-                        })
-                        .finally(function() {
-                            btn.disabled = false;
-                            btn.textContent = 'Add to Cart';
-                        });
-                    });
-                    </script>
-
                 <?php else: ?>
                     <div class="login-to-cart">
                         <p>Please <a href="login.php">login</a> to add items to your cart.</p>
@@ -232,10 +172,10 @@ include 'templates/header.php';
 
         <!-- Alert messages -->
         <?php if (isset($_SESSION['review_success'])): ?>
-            <div class="alert-success"><?php echo $_SESSION['review_success']; unset($_SESSION['review_success']); ?></div>
+            <div class="alert alert-success"><?php echo $_SESSION['review_success']; unset($_SESSION['review_success']); ?></div>
         <?php endif; ?>
         <?php if (isset($_SESSION['review_error'])): ?>
-            <div class="alert-error"><?php echo $_SESSION['review_error']; unset($_SESSION['review_error']); ?></div>
+            <div class="alert alert-error"><?php echo $_SESSION['review_error']; unset($_SESSION['review_error']); ?></div>
         <?php endif; ?>
 
         <!-- Rating Summary -->
