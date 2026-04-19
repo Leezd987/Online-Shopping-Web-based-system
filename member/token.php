@@ -54,9 +54,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $reset) {
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
-    <div class="container" style="max-width: 500px; margin: 80px auto; padding: 0 20px;">
-        <div class="card" style="padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
-            <h2 style="text-align: center; margin-bottom: 20px;">Reset Password</h2>
+    <div class="reset-container">
+        <div class="reset-card">
+            <h2 class="reset-title">Reset Password</h2>
             
             <?php if ($error): ?>
                 <div class="alert alert-error"><?php echo $error; ?></div>
@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $reset) {
             
             <?php if ($success): ?>
                 <div class="alert alert-success"><?php echo $success; ?></div>
-                <p style="text-align: center;"><a href="../login.php">Go to Login</a></p>
+                <p class="reset-link"><a href="../login.php">Go to Login</a></p>
             <?php endif; ?>
             
             <?php if (!$success && $reset): ?>
@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $reset) {
                     <label>Confirm Password <span class="required">*</span></label>
                     <input type="password" name="confirm_password" class="form-control" placeholder="Confirm new password" required>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block" style="width: 100%;">Reset Password</button>
+                <button type="submit" class="btn btn-primary btn-block reset-button">Reset Password</button>
             </form>
             <?php endif; ?>
         </div>

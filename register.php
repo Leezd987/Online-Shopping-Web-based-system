@@ -195,15 +195,6 @@ if (empty($errors)) {
     <title>Register - Online Shop</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        /* Hide browser native password reveal button - all browsers */
-        input[type="password"]::-ms-reveal,
-        input[type="password"]::-ms-clear {
-            display: none !important;
-            width: 0 !important;
-            height: 0 !important;
-        }
-    </style>
 </head>
 <body>
     <div class="register-container">

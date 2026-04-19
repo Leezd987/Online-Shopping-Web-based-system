@@ -118,7 +118,7 @@ include '../../templates/header.php';
     <div class="status-form">
         <h3>🔄 Update Order Status</h3>
         <form method="POST">
-            <select name="status" class="form-control" style="width: auto; display: inline-block;">
+            <select name="status" class="form-control">
                 <?php foreach (['confirmed','paid','shipped','delivered','cancelled'] as $s): ?>
                     <option value="<?php echo $s; ?>" <?php echo $order['status'] == $s ? 'selected' : ''; ?>>
                         <?php echo ucfirst($s); ?>

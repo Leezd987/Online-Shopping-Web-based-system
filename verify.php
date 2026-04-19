@@ -42,9 +42,9 @@ if (!$verification) {
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-    <div class="container" style="max-width: 500px; margin: 80px auto; padding: 0 20px;">
-        <div class="card" style="padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
-            <h2 style="text-align: center;">Email Verification</h2>
+    <div class="container verification-container">
+        <div class="card verification-card">
+            <h2 class="verification-title">Email Verification</h2>
             
             <?php if ($error): ?>
                 <div class="alert alert-error"><?php echo $error; ?></div>
@@ -52,7 +52,7 @@ if (!$verification) {
             
             <?php if ($success): ?>
                 <div class="alert alert-success"><?php echo $success; ?></div>
-                <p style="text-align: center;"><a href="login.php">Go to Login</a></p>
+                <p class="verification-link"><a href="login.php">Go to Login</a></p>
             <?php endif; ?>
         </div>
     </div>
