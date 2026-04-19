@@ -28,8 +28,8 @@ include '../../templates/header.php';
             <h2>Secure Payment</h2>
 
             <div class="test-pills">
-                <span class="test-pill" data-number="4242424242424242" data-exp="12/28" data-cvc="123">Test Card 4242</span>
-                <span class="test-pill" data-number="5555555555554444" data-exp="06/27" data-cvc="456">Test Card 5555</span>
+                <span class="test-pill" data-number="4242424242424242" data-exp="12/28" data-cvc="123">4242 4242 4242 4242</span>
+                <span class="test-pill" data-number="5555555555554444" data-exp="06/27" data-cvc="456">5555 5555 5555 4444</span>
             </div>
 
             <!-- Card visual -->
